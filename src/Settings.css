@@ -2304,7 +2304,6 @@ input:checked + .slider:before {
   border-radius: 6px;
 }
 .about-link:hover { background: rgba(147, 180, 255, 0.1); }
-.about-footer .about-credit { max-width: 340px; line-height: 1.4; opacity: 0.8; }
 
 
 /* ---- Motion for the Settings window ---------------------------------------------------------- */

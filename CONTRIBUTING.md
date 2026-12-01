@@ -45,4 +45,4 @@ Translations live in `src/locales/<code>.json`. To add a language, add the file,
 
 ## License
 
-Gizmo is licensed under the [GPLv3](LICENSE). By sending a pull request you agree that your contribution is released under the same license. Gizmo is built on [Nectar](https://github.com/kua8/Nectar) by kua8, itself a fork of [Bloom](https://github.com/SehajveerSingh2005/bloom) by Sehajveer Singh, and keeps their code under the same license.
+Gizmo is licensed under the [GPLv3](LICENSE). By sending a pull request you agree that your contribution is released under the same license. Gizmo is free software; see the License section of the [README](README.md).

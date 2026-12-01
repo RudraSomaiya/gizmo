@@ -204,7 +204,6 @@ export function AboutTab({
         <button className="about-link" onClick={() => invoke("open_setup_link", { url: "https://github.com/RudraSomaiya/gizmo" }).catch(() => {})}>
           {t("about.github")}
         </button>
-        <p className="about-credit">{t("about.credit")}</p>
       </div>
     </div>
   );
