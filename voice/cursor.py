@@ -28,7 +28,21 @@ def _style_click_through(hwnd):
                      style | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST)
 
 
+def _tk_paths():
+    """A renamed copy of pythonw (GizmoVoice.exe) can't find Tcl/Tk's script library on its own."""
+    import os
+    import sys
+    for var, sub in (("TCL_LIBRARY", "tcl8.6"), ("TK_LIBRARY", "tk8.6")):
+        if os.environ.get(var):
+            continue
+        for base in (os.path.join(sys.base_prefix, "Library", "lib"), os.path.join(sys.base_prefix, "tcl")):
+            if os.path.isdir(os.path.join(base, sub)):
+                os.environ[var] = os.path.join(base, sub)
+                break
+
+
 def _run():
+    _tk_paths()
     import tkinter as tk
     root = tk.Tk()
     root.withdraw()

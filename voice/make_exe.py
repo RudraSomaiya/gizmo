@@ -20,7 +20,7 @@ OUT = os.path.join(HERE, ".venv", "gizmo")
 ICON = os.path.join(HERE, "..", "src-tauri", "icons", "icon.ico")
 # Libraries that Python's built-in modules (ssl, sqlite3, lzma, bz2, xml, ctypes) load from conda's Library\bin.
 LIBRARY_DLLS = ["libssl*.dll", "libcrypto*.dll", "sqlite3*.dll", "liblzma*.dll", "libbz2*.dll", "libexpat*.dll",
-                "ffi*.dll"]
+                "ffi*.dll", "tcl86t.dll", "tk86t.dll", "zlib.dll", "zlib1.dll"]  # tcl/tk: the on-screen AI cursor (cursor.py)
 EXES = {"GizmoVoice.exe": "Gizmo voice engine", "GizmoSpeech.exe": "Gizmo speech engine"}
 
 
