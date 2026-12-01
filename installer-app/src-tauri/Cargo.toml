@@ -1,6 +1,6 @@
 [package]
 name = "nectar-installer"
-version = "1.0.0"
+version = "1.0.1"
 description = "Nectar installer"
 authors = ["RudraSomaiya"]
 edition = "2021"

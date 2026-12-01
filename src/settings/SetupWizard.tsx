@@ -95,7 +95,7 @@ export function SetupWizard({ onClose }: { onClose: () => void }) {
   const body = [
     // 0 · Welcome
     <div className="setup-center" key="welcome">
-      <motion.img src="/nectar.png" className="setup-logo" alt="" initial={{ scale: 0.4, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 300, damping: 14 }} />
+      <motion.img src="/gizmo.png" className="setup-logo" alt="" initial={{ scale: 0.4, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 300, damping: 14 }} />
       <h1>Hi, I'm Gizmo</h1>
       <p className="setup-sub">A voice assistant, a smarter notch and a dock for Windows. Two minutes to set up.</p>
       <div className="setup-chips">

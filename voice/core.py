@@ -226,7 +226,7 @@ def _single_instance():
     import win32api
     import win32event
     import winerror
-    h = win32event.CreateMutex(None, False, "NectarVoiceSingleton")
+    h = win32event.CreateMutex(None, False, "GizmoVoiceSingleton")
     if win32api.GetLastError() == winerror.ERROR_ALREADY_EXISTS:
         log("another Gizmo is already running; exiting")
         sys.exit(0)

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="140 130 744 790">
+  <!-- Gizmo's owl (Hoot) -->
+  <ellipse cx="512" cy="570" rx="352" ry="330" fill="#fff"/>
+  <polygon points="220,380 250,150 420,290" fill="#fff"/>
+  <polygon points="804,380 774,150 604,290" fill="#fff"/>
+  <circle cx="362" cy="550" r="120" fill="#e8e8f5"/>
+  <circle cx="662" cy="550" r="120" fill="#e8e8f5"/>
+  <ellipse cx="362" cy="550" rx="64" ry="82" fill="#0e0e16"/>
+  <ellipse cx="662" cy="550" rx="64" ry="82" fill="#0e0e16"/>
+  <circle cx="352" cy="514" r="24" fill="#fff"/>
+  <circle cx="652" cy="514" r="24" fill="#fff"/>
+  <polygon points="482,640 542,640 512,690" fill="#0e0e16"/>
+</svg>
