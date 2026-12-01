@@ -5,9 +5,10 @@ import time
 import httpx
 
 from common import S, log
-from settings import groq_key
+from settings import engine_mode, groq_key, local_model
 
 URL = "https://api.groq.com/openai/v1/chat/completions"
+LOCAL_URL = "http://127.0.0.1:11434/v1/chat/completions"  # Ollama, for the offline mode
 _cooldown = {}
 _client = httpx.Client(timeout=45)
 
@@ -20,8 +21,32 @@ def _extra(model):
     return {}
 
 
+def _local(messages, tools, temperature, max_tokens, json_mode):
+    """Offline mode: the same request to the model running in Ollama on this PC."""
+    model = local_model()
+    body = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+    if tools:
+        body["tools"] = tools
+        body["tool_choice"] = "auto"
+    if json_mode:
+        body["response_format"] = {"type": "json_object"}
+    t = time.perf_counter()
+    try:
+        r = httpx.post(LOCAL_URL, json=body, timeout=120)
+    except httpx.HTTPError as e:
+        raise RuntimeError(f"the local AI model isn't running (start Ollama): {e}")
+    ms = round((time.perf_counter() - t) * 1000)
+    if r.status_code != 200:
+        log(f"llm local fail {model} {ms}ms {r.status_code} {r.text[:200]}")
+        raise RuntimeError(f"local model error {r.status_code}")
+    log(f"llm ok local {model} {ms}ms")
+    return r.json()["choices"][0]["message"]
+
+
 def chat(messages, tools=None, temperature=0.3, max_tokens=1024, models=None, json_mode=False):
     """Returns the assistant message dict ({'content', 'tool_calls'})."""
+    if engine_mode() == "offline":
+        return _local(messages, tools, temperature, max_tokens, json_mode)
     models = models or S["groq_models"]
     headers = {"Authorization": f"Bearer {groq_key()}"}
     last_err = None
@@ -66,12 +91,13 @@ _online = {"at": 0.0, "ok": True}
 
 
 def online():
-    """Can we reach Groq? (Quick TCP check, remembered for 15 s.)"""
+    """Can we reach the AI? Groq, or Ollama on this PC in the offline mode. (Quick TCP check, 15 s memo.)"""
     import socket
     if time.time() - _online["at"] < 15:
         return _online["ok"]
+    host = ("127.0.0.1", 11434) if engine_mode() == "offline" else ("api.groq.com", 443)
     try:
-        socket.create_connection(("api.groq.com", 443), timeout=0.8).close()
+        socket.create_connection(host, timeout=0.8).close()
         ok = True
     except OSError:
         ok = False

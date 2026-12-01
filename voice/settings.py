@@ -89,6 +89,54 @@ def save_setting(key, value):
     S[key] = value
 
 
+# ---- Engine mode (chosen in Gizmo's first-run setup, Settings › Gizmo) ---------------------------
+#   offline:  Whisper on this PC + an AI model on this PC (Ollama). Nothing leaves the PC.
+#   balanced: Whisper on this PC + Groq for the AI (fast, free key).            <- the default
+#   online:   Groq for both speech and AI. Smallest download, needs internet.
+MODES = ("offline", "balanced", "online")
+
+
+def engine_mode():
+    m = nectar_setting("gizmo-engine-mode", "balanced")
+    return m if m in MODES else "balanced"
+
+
+def local_model():
+    """The Ollama model used in the offline mode."""
+    return nectar_setting("gizmo-local-model", "qwen2.5:7b") or "qwen2.5:7b"
+
+
+def _cred_key():
+    """The Groq key the setup saved in Windows Credential Manager (Rust keyring: target user.service)."""
+    try:
+        import win32cred
+    except ImportError:
+        return None
+    for target in ("groq-key.gizmo", "gizmo.groq-key"):
+        try:
+            blob = win32cred.CredRead(target, win32cred.CRED_TYPE_GENERIC)["CredentialBlob"]
+        except Exception:
+            continue
+        for enc in ("utf-16-le", "utf-8"):
+            try:
+                k = blob.decode(enc).strip("\x00 \r\n")
+            except UnicodeDecodeError:
+                continue
+            if k.startswith("gsk_"):
+                return k
+    return None
+
+
 def groq_key():
+    k = _cred_key()
+    if k:
+        return k
     with open(os.path.join(CONFIG_DIR, "groq.key"), encoding="utf-8") as f:
         return f.read().strip()
+
+
+def has_groq_key():
+    try:
+        return bool(groq_key())
+    except OSError:
+        return False

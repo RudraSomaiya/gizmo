@@ -289,6 +289,8 @@ def main():
     claude_usage.start()
     import progress
     progress.start()  # downloads / copies / installs in the notch
+    import engine
+    engine.start()  # keeps the setup's engine mode ready (models) and reports it
     keyboard.hook(v.on_key)
     log(f"Gizmo running: hold {S['command_key']} for commands, {S['dictate_key']} to dictate")
     try:

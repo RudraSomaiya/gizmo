@@ -38,9 +38,44 @@ def _alive():
         return False
 
 
+GROQ_STT = "https://api.groq.com/openai/v1/audio/transcriptions"
+
+
+def _online_mode():
+    from settings import engine_mode
+    return engine_mode() == "online"
+
+
+def _groq(pcm: np.ndarray, prompt="") -> str:
+    """Online mode: Groq's hosted Whisper (large-v3-turbo). The audio goes to api.groq.com only."""
+    import io
+    import wave
+    from settings import groq_key
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        w.writeframes((np.clip(pcm, -1, 1) * 32767).astype(np.int16).tobytes())
+    data = {"model": "whisper-large-v3-turbo", "response_format": "json", "temperature": "0"}
+    if S.get("language"):
+        data["language"] = S["language"]
+    if prompt:
+        data["prompt"] = prompt[:800]
+    t = time.perf_counter()
+    r = httpx.post(GROQ_STT, headers={"Authorization": f"Bearer {groq_key()}"}, data=data,
+                   files={"file": ("speech.wav", buf.getvalue(), "audio/wav")}, timeout=30)
+    if r.status_code != 200:
+        raise RuntimeError(f"Groq speech failed ({r.status_code})")
+    log(f"stt groq {round((time.perf_counter() - t) * 1000)}ms")
+    return r.json().get("text", "").strip()
+
+
 def ensure_started():
     """Start the worker if it isn't running. Returns immediately; the model loads in the background."""
     global _proc
+    if _online_mode():  # speech goes to Groq: no local worker, no GPU memory
+        return
     with _lock:
         if _proc is not None and _proc.poll() is None and _alive():
             return
@@ -58,6 +93,8 @@ def ensure_started():
 
 def transcribe_partial(pcm: np.ndarray, prompt="") -> str:
     """Quick pass over the audio so far, for the live transcript. '' on any problem."""
+    if _online_mode():  # no live words online: one request per clip keeps within Groq's limits
+        return ""
     base = _base()
     if not base:
         return ""
@@ -70,6 +107,8 @@ def transcribe_partial(pcm: np.ndarray, prompt="") -> str:
 
 
 def transcribe(pcm: np.ndarray, prompt="") -> str:
+    if _online_mode():
+        return _groq(pcm, prompt)
     ensure_started()
     deadline = time.time() + 30
     while not _base() and time.time() < deadline:
@@ -97,6 +136,8 @@ def transcribe(pcm: np.ndarray, prompt="") -> str:
 
 def ready():
     """True when the worker is up and its model is loaded (cheap; used for live transcripts)."""
+    if _online_mode():
+        return False
     base = _base()
     if not base:
         return False
