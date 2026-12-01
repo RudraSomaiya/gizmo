@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Mic, Sparkles, Timer, Bell, Keyboard, Gauge } from "lucide-react";
+import { Mic, Sparkles, Timer, Bell, Keyboard, Gauge, Cpu, HelpCircle } from "lucide-react";
+import { emit } from "@tauri-apps/api/event";
 import { SettingRow } from "./SettingRow";
 import { Dropdown } from "./Dropdown";
 import { SettingSection } from "./SettingSection";
 
-/** Settings for Nectar Voice (voice/core.py reads these keys from settings.json). */
+/** Settings for Gizmo's voice engine (voice/core.py reads these keys from settings.json). */
 function useStored(key: string, fallback: string, allowed: string[]) {
   const [value, setValue] = useState(() => {
     const saved = localStorage.getItem(key);
@@ -27,9 +28,34 @@ export function VoiceTab() {
   const [idle, setIdle] = useStored("nectar-voice-idle", "600", IDLE);
   const [notify, setNotify] = useStored("nectar-voice-notifications", "true", ["true", "false"]);
   const [usage, setUsage] = useStored("nectar-voice-claude-usage", "false", ["true", "false"]);
+  const [engine, setEngine] = useStored("gizmo-engine-mode", "balanced", ["offline", "balanced", "online"]);
 
   return (
     <>
+      <SettingSection id="voice-engine" title="Engine" defaultOpen>
+      <SettingRow
+        icon={Cpu}
+        label="How Gizmo listens and thinks"
+        desc={
+          engine === "offline"
+            ? "Fully offline: speech and AI both run on this PC (Ollama). Nothing leaves it."
+            : engine === "online"
+              ? "All online: speech and AI both go through Groq. Light on the PC, needs internet."
+              : "Balanced: speech runs on this PC, the AI goes through Groq."
+        }
+      >
+        <Dropdown
+          value={engine}
+          onChange={setEngine}
+          options={[
+            { value: "offline", label: "Fully offline" },
+            { value: "balanced", label: "Balanced" },
+            { value: "online", label: "All online" },
+          ]}
+        />
+      </SettingRow>
+      <SettingRow icon={HelpCircle} label="Setup and tutorial" desc="Groq key, local models, and a tour of the voice keys." action divider={false} onClick={() => emit("settings-navigate", "setup").catch(() => { })} />
+      </SettingSection>
       <SettingSection id="voice-dictation" title="Dictation" defaultOpen>
       <SettingRow
         icon={Sparkles}

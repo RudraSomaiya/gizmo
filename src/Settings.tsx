@@ -5,7 +5,7 @@ import { Effect, EffectState } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { Settings, Palette, PanelTop, Monitor, Layers, Info, Bug, Mic, HelpCircle } from "lucide-react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { SetupWizard } from "./settings/SetupWizard";
 import { WindowControls } from "./components/WindowControls";
 import {
@@ -110,8 +110,8 @@ function SettingsApp() {
 
   useEffect(() => {
     invoke("resize_settings_window", {
-      width: 620 * settings.scale,
-      height: 480 * settings.scale,
+      width: 660 * settings.scale,
+      height: 510 * settings.scale,
     }).catch(console.error);
   }, [settings.scale]);
 
@@ -133,6 +133,9 @@ function SettingsApp() {
               className={`sidebar-tab ${activeTab === id || (id === "notch" && activeTab === "calendar-sync") ? "active" : ""}`}
               onClick={() => setActiveTab(id)}
             >
+              {(activeTab === id || (id === "notch" && activeTab === "calendar-sync")) && (
+                <motion.span layoutId="sidebar-pill" className="sidebar-pill" transition={{ type: "spring", stiffness: 500, damping: 34 }} />
+              )}
               <div className="sidebar-tab-icon">
                 <Icon size={14} strokeWidth={1.5} />
               </div>
@@ -149,6 +152,14 @@ function SettingsApp() {
 
         <div className="settings-content">
           {query.trim() && <SearchResults hits={hits} query={query} onPick={pick} />}
+          {/* Each page springs in when you switch tabs; its rows cascade in (Settings.css). */}
+          <motion.div
+            key={query.trim() ? "search" : activeTab}
+            className="settings-page"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+          >
           {!query.trim() && activeTab === "general" && (
             <GeneralTab
               autostart={settings.autostart}
@@ -384,6 +395,7 @@ function SettingsApp() {
             />
           )}
           {!query.trim() && activeTab === "diagnostics" && <DiagnosticsTab />}
+          </motion.div>
         </div>
       </div>
       <AnimatePresence>{showSetup && <SetupWizard key="setup" onClose={() => setShowSetup(false)} />}</AnimatePresence>
