@@ -24,7 +24,7 @@ import { t as translate, useT } from "./i18n";
 import { NotchShelf, useShelf } from "./components/NotchShelf";
 import { parseCcLayout, parsePanelOrder, resolveCcLayout, type CcKind } from "./panelOrder";
 import { TimerBubble } from "./components/TimerBubble";
-import { ProgressIcon, ProgressStrip, ProgressValue, type ProgressItem } from "./components/ProgressStrip";
+import { ProgressIcon, ProgressList, ProgressStrip, ProgressValue, type ProgressItem } from "./components/ProgressStrip";
 import { SurfaceShape } from "./components/SurfaceShape";
 import { playAgentSound } from "./agentSounds";
 import { AgentPanel, type AgentActivity } from "./components/AgentStatus";
@@ -1326,6 +1326,7 @@ function App() {
         setClaudeUsage(p as never);
         return;
       }
+      if ((p as { kind?: string }).kind === "engine-status") return;  // for the setup page in Settings
       if (p.kind === "progress") {
         const items = (p.items ?? []) as ProgressItem[];
         setProgressItems((prev) => {
@@ -1866,6 +1867,13 @@ function App() {
     }
   }, []);
 
+  // First run: open Settings, which starts with the setup and tutorial.
+  useEffect(() => {
+    if (windowLabel !== 'main' || !isReady || localStorage.getItem("gizmo-setup-done") === "true") return;
+    const id = setTimeout(() => { invoke("open_settings_window").catch(() => { }); }, 2500);
+    return () => clearTimeout(id);
+  }, [windowLabel, isReady]);
+
   const handleWifiRightClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -2184,7 +2192,10 @@ function App() {
       const slidersH = ccResolved.sliders.length ? ccResolved.sliders.length * 22 + (ccResolved.sliders.length - 1) * 12 + 14 : 0;
       return 46 + tilesH + buttonsH + slidersH;
     }
-    if (nectarMode === 'status') return progressActive ? 42 : 36;
+    if (nectarMode === 'status') {
+      if (isHovered && progressItems.length) return 44 + progressItems.length * 26;  // a row per task
+      return progressActive ? 42 : 36;
+    }
     if (isMusicMode && (isHovered || musicStayOpen)) {
       if (lyricsPinned) return 40;
       if (showLyrics && mediaLayout !== 'compact') return 150;
@@ -3104,9 +3115,11 @@ function App() {
         </SurfaceShape>
 
         <AnimatePresence>
-          {progressActive && !voiceActive && !isPanelOpen && nectarMode !== 'agent' && (
+          {progressActive && !voiceActive && !isPanelOpen && nectarMode !== 'agent' && (isHovered && nectarMode === 'status' && progressItems.length ? (
+            <ProgressList key="progress-list" items={progressItems} />
+          ) : (
             <ProgressStrip key="progress-strip" item={progressItems[0]} done={progressDone && !progressItems.length} />
-          )}
+          ))}
         </AnimatePresence>
 
       </motion.div>

@@ -1,14 +1,57 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { motion } from "framer-motion";
+import { Flag, Pause, Play, RotateCcw } from "lucide-react";
 import type { Stopwatch } from "../hooks/useStopwatch";
-import { formatStopwatch, parseDuration } from "../clockFormat";
+import { formatStopwatch } from "../clockFormat";
 import { useT } from "../i18n";
 import { setVisibleInterval } from "../hooks/visibleInterval";
+import { RollingDigits } from "./TimerBubble";
 
 type Tab = "timer" | "stopwatch";
 
 const TAB_KEY = "nectar-clock-tab";
-const PRESETS = [5, 15, 25, 50];
+const DRAFT_KEY = "gizmo-timer-draft";
+const PRESS = { whileHover: { scale: 1.08 }, whileTap: { scale: 0.88 }, transition: { type: "spring", stiffness: 520, damping: 18 } } as const;
+
+/** A round icon button that springs when you press it. tone: go (green), stop (red) or plain. */
+function RoundButton({ tone, label, onClick, disabled, children }: { tone: "go" | "stop" | "plain"; label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
+  return (
+    <motion.button className={`clock-round ${tone}`} aria-label={label} title={label} onClick={onClick} disabled={disabled} {...(disabled ? {} : PRESS)}>
+      {children}
+    </motion.button>
+  );
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** One number you can click and type into (minutes or seconds), or scroll to nudge. */
+function TimeField({ value, max, digits, onChange, onEnter, label }: { value: number; max: number; digits: number; onChange: (n: number) => void; onEnter: () => void; label: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [text, setText] = useState<string | null>(null);  // what you're typing, while the field has focus
+  const focusKeys = (on: boolean) => invoke("set_window_keyboard_focus", { enabled: on }).catch(() => {});
+  return (
+    <input
+      ref={ref}
+      className="clock-field"
+      aria-label={label}
+      inputMode="numeric"
+      spellCheck={false}
+      value={text ?? (digits === 2 ? pad(value) : String(value).padStart(2, "0"))}
+      style={{ width: `${Math.max(2, (text ?? String(value)).length) * 0.62}em` }}
+      onMouseDown={() => { focusKeys(true).finally(() => ref.current?.select()); }}
+      onFocus={() => { setText(""); }}
+      onBlur={() => { setText(null); focusKeys(false); }}
+      onChange={(e) => {
+        const t = e.target.value.replace(/\D/g, "").slice(-digits);
+        setText(t);
+        onChange(Math.min(max, Number(t || 0)));
+      }}
+      onKeyDown={(e) => { if (e.key === "Enter") { ref.current?.blur(); onEnter(); } }}
+      onWheel={(e) => { e.stopPropagation(); onChange(Math.max(0, Math.min(max, value + (e.deltaY < 0 ? 1 : -1)))); }}
+    />
+  );
+}
 
 export function StopwatchReadout({ base, startedAt, precise }: { base: number; startedAt: number | null; precise: boolean }) {
   const [now, setNow] = useState(() => Date.now());
@@ -66,30 +109,22 @@ export function NotchClock({
 }: Props) {
   const t = useT();
   const [savedTab, setSavedTab] = useState<Tab>(readTab);
-  const [custom, setCustom] = useState("");
-  const [invalid, setInvalid] = useState(false);
-  const customRef = useRef<HTMLInputElement>(null);
+  // The time you're setting (remembered, so the next timer starts from your last one).
+  const [draft, setDraftState] = useState<{ m: number; s: number }>(() => {
+    try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "") ?? { m: 5, s: 0 }; } catch { return { m: 5, s: 0 }; }
+  });
+  const setDraft = (d: { m: number; s: number }) => { setDraftState(d); remember(DRAFT_KEY, JSON.stringify(d)); };
+  // Nothing set yet (or reset): the numbers are editable. Running or paused: they count down.
+  const editing = !isTimerRunning && timerSeconds === 0;
+  const start = () => { const total = draft.m * 60 + draft.s; if (total > 0) onStartTimer(total); };
 
-  const setKeyboardFocus = (enabled: boolean) => invoke("set_window_keyboard_focus", { enabled }).catch(() => {});
-  useEffect(() => () => void setKeyboardFocus(false), []);
+  useEffect(() => () => void invoke("set_window_keyboard_focus", { enabled: false }).catch(() => {}), []);
 
   const tab: Tab = savedTab === "stopwatch" && stopwatchEnabled ? "stopwatch" : timerEnabled ? "timer" : "stopwatch";
 
   const pickTab = (next: Tab) => {
     setSavedTab(next);
     remember(TAB_KEY, next);
-  };
-
-  const submitCustom = (e: React.FormEvent) => {
-    e.preventDefault();
-    const seconds = parseDuration(custom);
-    if (seconds === null) {
-      setInvalid(true);
-      return;
-    }
-    setInvalid(false);
-    setCustom("");
-    onStartTimer(seconds);
   };
 
   const recentLaps = stopwatch.laps.slice(-3).map((total, i, list) => {
@@ -119,65 +154,48 @@ export function NotchClock({
 
         {tab === "timer" ? (
           <>
-            <div className="timer-display-large">
-              <span className="timer-time-large">{formatTimerTime(timerSeconds)}</span>
+            <div className="clock-display">
+              {editing ? (
+                <span className="clock-edit">
+                  <TimeField value={draft.m} max={999} digits={3} label="Minutes" onChange={(m) => setDraft({ ...draft, m })} onEnter={start} />
+                  <span className="clock-colon">:</span>
+                  <TimeField value={draft.s} max={59} digits={2} label="Seconds" onChange={(sec) => setDraft({ ...draft, s: sec })} onEnter={start} />
+                </span>
+              ) : (
+                <span className="clock-live" title="Reset to set a new time">
+                  <RollingDigits text={formatTimerTime(timerSeconds)} />
+                </span>
+              )}
+              <span className="clock-hint">{editing ? "Click a number to type, or scroll it" : isTimerRunning ? "Running" : "Paused"}</span>
             </div>
 
-            <div className="timer-controls-new">
-              <button onClick={onToggleTimer} className="timer-btn primary">
-                {isTimerRunning ? t("clock.pause") : t("clock.start")}
-              </button>
-              <button onClick={onResetTimer} className="timer-btn secondary">
-                {t("clock.reset")}
-              </button>
+            <div className="clock-buttons">
+              <RoundButton tone="go" label={isTimerRunning ? t("clock.pause") : t("clock.start")} onClick={editing ? start : onToggleTimer} disabled={editing && draft.m * 60 + draft.s === 0}>
+                {isTimerRunning ? <Pause size={17} /> : <Play size={17} className="nudge-play" />}
+              </RoundButton>
+              <RoundButton tone="stop" label={t("clock.reset")} onClick={onResetTimer} disabled={editing}>
+                <RotateCcw size={16} />
+              </RoundButton>
             </div>
-
-            <div className="timer-presets-new">
-              {PRESETS.map((mins) => (
-                <button key={mins} onClick={() => onStartTimer(mins * 60)} className="preset-btn-small">
-                  {mins}m
-                </button>
-              ))}
-            </div>
-
-            <form className={`timer-custom${invalid ? " invalid" : ""}`} onSubmit={submitCustom}>
-              <input
-                ref={customRef}
-                onMouseDown={() => setKeyboardFocus(true).finally(() => customRef.current?.focus())}
-                onBlur={() => setKeyboardFocus(false)}
-                value={custom}
-                onChange={(e) => {
-                  setCustom(e.target.value.replace(/[^\d:]/g, ""));
-                  setInvalid(false);
-                }}
-                inputMode="numeric"
-                placeholder={t("clock.custom.placeholder")}
-                spellCheck={false}
-                aria-label={t("clock.custom.label")}
-              />
-              <button type="submit" disabled={!custom.trim()}>
-                {t("clock.go")}
-              </button>
-            </form>
           </>
         ) : (
           <>
-            <div className="timer-display-large">
-              <span className="timer-time-large timer-time-precise">
+            <div className="clock-display">
+              <span className="clock-live precise">
                 <StopwatchReadout base={stopwatch.base} startedAt={stopwatch.startedAt} precise />
               </span>
             </div>
 
-            <div className="timer-controls-new">
-              <button onClick={stopwatch.toggle} className="timer-btn primary">
-                {stopwatch.running ? t("clock.pause") : t("clock.start")}
-              </button>
-              <button onClick={stopwatch.lap} className="timer-btn secondary" disabled={!stopwatch.running && stopwatch.base === 0}>
-                {t("clock.lap")}
-              </button>
-              <button onClick={stopwatch.reset} className="timer-btn secondary">
-                {t("clock.reset")}
-              </button>
+            <div className="clock-buttons">
+              <RoundButton tone="go" label={stopwatch.running ? t("clock.pause") : t("clock.start")} onClick={stopwatch.toggle}>
+                {stopwatch.running ? <Pause size={17} /> : <Play size={17} className="nudge-play" />}
+              </RoundButton>
+              <RoundButton tone="plain" label={t("clock.lap")} onClick={stopwatch.lap} disabled={!stopwatch.running && stopwatch.base === 0}>
+                <Flag size={15} />
+              </RoundButton>
+              <RoundButton tone="stop" label={t("clock.reset")} onClick={stopwatch.reset} disabled={!stopwatch.running && stopwatch.base === 0}>
+                <RotateCcw size={16} />
+              </RoundButton>
             </div>
 
             <div className="sw-laps">

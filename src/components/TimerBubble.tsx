@@ -117,13 +117,13 @@ export function TimerBubble(p: TimerBubbleProps) {
             {p.label && <span className="timer-label">{p.label}</span>}
             <RollingDigits text={p.finished ? "Done" : text} up={isWatch} />
             {!p.finished && (
-              <button className="timer-btn" onClick={(e) => { e.stopPropagation(); p.onToggle(); }} aria-label={p.running ? "Pause" : "Resume"}>
-                {p.running ? <Pause size={11} /> : <Play size={11} />}
-              </button>
+              <motion.button className="tb-btn" whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.85 }} onClick={(e) => { e.stopPropagation(); p.onToggle(); }} aria-label={p.running ? "Pause" : "Resume"}>
+                {p.running ? <Pause size={11} strokeWidth={2.6} /> : <Play size={11} strokeWidth={2.6} className="nudge-play" />}
+              </motion.button>
             )}
-            <button className="timer-btn" onClick={(e) => { e.stopPropagation(); p.onReset(); }} aria-label="Cancel">
-              <X size={11} />
-            </button>
+            <motion.button className="tb-btn stop" whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.85 }} onClick={(e) => { e.stopPropagation(); p.onReset(); }} aria-label="Cancel">
+              <X size={12} strokeWidth={2.8} />
+            </motion.button>
           </motion.div>
         )}
       </AnimatePresence>

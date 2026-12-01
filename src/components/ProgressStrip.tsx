@@ -63,3 +63,29 @@ export function ProgressValue({ items, done }: { items: ProgressItem[]; done: bo
     </span>
   );
 }
+
+/** Hovering the notch while things run: one row per task, each with its own bar. */
+export function ProgressList({ items }: { items: ProgressItem[] }) {
+  return (
+    <motion.div
+      className="progress-list"
+      initial={{ opacity: 0, y: -6 }}
+      animate={{ opacity: 1, y: 0, transition: { delay: 0.08, ...BOUNCY } }}
+      exit={{ opacity: 0, transition: { duration: 0.1 } }}
+    >
+      {items.map((item) => {
+        const Icon = ICONS[item.kind];
+        return (
+          <motion.div key={item.id} className="progress-row" layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={BOUNCY}>
+            <span className="progress-icon small"><Icon size={11} strokeWidth={2.6} /></span>
+            <span className="progress-row-label" title={item.label}>{item.label}</span>
+            <span className={`progress-row-bar${item.ratio === null ? " busy" : ""}`}>
+              {item.ratio !== null && <motion.span className="progress-strip-fill" animate={{ scaleX: item.ratio }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />}
+            </span>
+            <span className="progress-row-value">{item.ratio !== null ? `${Math.round(item.ratio * 100)}%` : (item.detail ?? "").split(" · ")[0]}</span>
+          </motion.div>
+        );
+      })}
+    </motion.div>
+  );
+}

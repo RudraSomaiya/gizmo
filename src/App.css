@@ -3193,6 +3193,7 @@ img {
   pointer-events: auto;
   cursor: default;
   white-space: nowrap;
+  width: max-content;
   transform-origin: left center;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums;
@@ -3267,20 +3268,27 @@ img {
   opacity: 0.75;
 }
 
-.timer-btn {
-  width: 20px;
-  height: 20px;
+.tb-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  flex-shrink: 0;
   border-radius: 50%;
   border: none;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: rgba(255, 255, 255, 0.12);
   color: inherit;
   cursor: pointer;
-  transition: background 0.15s ease, scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: background 0.15s ease;
 }
-.timer-btn:hover { background: rgba(255, 255, 255, 0.24); scale: 1.12; }
-.timer-btn:active { scale: 0.9; }
+.tb-btn svg { display: block; }
+.tb-btn:hover { background: rgba(255, 255, 255, 0.22); }
+.tb-btn.stop { background: rgba(255, 69, 58, 0.18); color: #ff6b62; }
+.tb-btn.stop:hover { background: rgba(255, 69, 58, 0.32); }
+/* A play triangle looks off-centre when it's centred mathematically: nudge it right a hair. */
+.nudge-play { translate: 1px 0; }
 
 /* Odometer digits: each slot clips its digit so a new one can roll in from above or below. */
 .rolling-digits {
@@ -3371,4 +3379,121 @@ img {
   font-style: normal;
   font-size: 10px;
   opacity: 0.6;
+}
+
+/* ---- Timer / stopwatch panel in the open notch (src/components/NotchClock.tsx) -------------------- */
+.clock-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.clock-live,
+.clock-edit {
+  font-size: 34px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  display: inline-flex;
+  align-items: center;
+}
+
+.clock-live.precise { font-size: 28px; }
+
+.clock-field {
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 0 2px;
+  outline: none;
+  cursor: text;
+  caret-color: transparent;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+.clock-field:hover { background: rgba(255, 255, 255, 0.07); }
+.clock-field:focus {
+  background: rgba(96, 165, 250, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(96, 165, 250, 0.7);
+}
+.clock-colon { opacity: 0.5; padding: 0 1px; }
+
+.clock-hint {
+  font-size: 10px;
+  opacity: 0.4;
+}
+
+.clock-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.clock-round {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--nectar-text, #fff);
+  background: rgba(255, 255, 255, 0.1);
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+.clock-round svg { display: block; }
+.clock-round.go { background: rgba(74, 222, 128, 0.18); color: #4ade80; }
+.clock-round.go:hover { background: rgba(74, 222, 128, 0.3); }
+.clock-round.stop { background: rgba(255, 69, 58, 0.16); color: #ff6b62; }
+.clock-round.stop:hover { background: rgba(255, 69, 58, 0.3); }
+.clock-round.plain:hover { background: rgba(255, 255, 255, 0.18); }
+.clock-round:disabled { opacity: 0.3; cursor: default; }
+
+.progress-list {
+  position: absolute;
+  top: 38px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 3;
+}
+
+.progress-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 70px 54px;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  font-size: 11px;
+}
+
+.progress-icon.small { width: 18px; height: 18px; }
+.progress-row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.85; }
+.progress-row-value { text-align: right; font-variant-numeric: tabular-nums; color: #bfdbfe; font-weight: 600; }
+
+.progress-row-bar {
+  position: relative;
+  height: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.progress-row-bar.busy::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, #93c5fd, transparent);
+  animation: progress-sweep 1.3s ease-in-out infinite;
 }
