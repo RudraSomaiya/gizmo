@@ -4,7 +4,9 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { Effect, EffectState } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { Settings, Palette, PanelTop, Monitor, Layers, Info, Bug, Mic } from "lucide-react";
+import { Settings, Palette, PanelTop, Monitor, Layers, Info, Bug, Mic, HelpCircle } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
+import { SetupWizard } from "./settings/SetupWizard";
 import { WindowControls } from "./components/WindowControls";
 import {
   useSettings,
@@ -43,6 +45,8 @@ function SettingsApp() {
   const [activeTab, setActiveTab] = useState<SettingsTab>("general");
   const [query, setQuery] = useState("");
   const [pending, setPending] = useState<string | null>(null);
+  // First run (or Help): the setup and tutorial cover the window.
+  const [showSetup, setShowSetup] = useState(() => localStorage.getItem("gizmo-setup-done") !== "true");
   const settings = useSettings();
   const hits = useSearchHits(query);
 
@@ -83,6 +87,7 @@ function SettingsApp() {
   useEffect(() => {
     const unlisten = listen<string>("settings-navigate", (e) => {
       if (e.payload === "calendar-sync") setActiveTab("calendar-sync");
+      if (e.payload === "setup") setShowSetup(true);
     });
     return () => {
       unlisten.then((fn) => fn());
@@ -134,6 +139,12 @@ function SettingsApp() {
               <span>{t(labelKey)}</span>
             </button>
           ))}
+          <button className="sidebar-tab sidebar-help" onClick={() => setShowSetup(true)}>
+            <div className="sidebar-tab-icon">
+              <HelpCircle size={14} strokeWidth={1.5} />
+            </div>
+            <span>Help & setup</span>
+          </button>
         </div>
 
         <div className="settings-content">
@@ -375,6 +386,7 @@ function SettingsApp() {
           {!query.trim() && activeTab === "diagnostics" && <DiagnosticsTab />}
         </div>
       </div>
+      <AnimatePresence>{showSetup && <SetupWizard key="setup" onClose={() => setShowSetup(false)} />}</AnimatePresence>
     </div>
   );
 }

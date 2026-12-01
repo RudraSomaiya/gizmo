@@ -27,6 +27,7 @@ mod audio_devices;
 mod i18n;
 mod shelf;
 mod agent_api;
+mod gizmo_setup;
 mod memory_saver;
 mod webview_args;
 mod on_demand_windows;
@@ -265,7 +266,12 @@ fn main() {
             calendar_sync::caldav_get_cache,
             ics::ics_add_link,
             ics::ics_remove_link,
-            ics::ics_detect
+            ics::ics_detect,
+            gizmo_setup::set_groq_key,
+            gizmo_setup::has_groq_key,
+            gizmo_setup::check_groq_key,
+            gizmo_setup::ollama_status,
+            gizmo_setup::open_setup_link
         ])
         .setup(|app| {
             startup::mark("setup started");
