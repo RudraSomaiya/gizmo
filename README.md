@@ -36,6 +36,18 @@ Everything Gizmo does shows in a notch at the top of the screen: what it heard, 
 | Hover the notch | Music, calendar, timers, control center and file shelf |
 | Hover the dock | Icons grow under the pointer, like on a Mac |
 
+### Talking to Gizmo
+
+While you hold a key, a dot sphere in the notch moves with your voice, so a dead microphone is obvious, and your words appear as you say them. Let go and Gizmo shows what it's doing, then the result.
+
+<img src="docs/images/voice-command.png" alt="Three notch states for a command: listening while the words remind me in 20 minutes to check the oven appear, working on it with a dot loader, and done with a green tick saying I'll remind you in 20 min: check the oven" width="880">
+
+Dictation works the same way with Right Alt. The text is cleaned up (no "um"s, proper punctuation, "scratch that" removes the last bit) and typed into whatever app has the cursor.
+
+<img src="docs/images/voice-dictate.png" alt="Two notch states for dictation: listening with the words appearing, then typed with the finished sentence" width="880">
+
+When a command clicks something on screen, like "click the Send button", a small cursor labelled **Gizmo** glides to the button first and shows a ripple where it clicks. Your own mouse doesn't move.
+
 ### Three ways to run it
 
 The first time Gizmo starts, a short setup asks where the speech and the AI should run. You can change it later in **Settings › Gizmo › Engine**.
@@ -78,16 +90,19 @@ The dock replaces the taskbar. Icons near the pointer grow and push their neighb
 
 ## Getting started
 
-### Requirements
+### Install
 
-- Windows 10 22H2 or Windows 11, 64-bit.
-- [Bun](https://bun.sh) and [Rust](https://rustup.rs) to build the app.
-- Python 3.12 for the voice engine.
-- For the offline and balanced modes, an NVIDIA graphics card makes speech much faster. Without one, Whisper runs on the CPU, which works but is slow, so pick **All online**.
+1. Download **`Gizmo_1.0.0_x64-setup.exe`** from the [latest release](https://github.com/RudraSomaiya/gizmo/releases/latest).
+2. Run it. The installer isn't code-signed yet, so Windows SmartScreen may warn you: choose **More info › Run anyway**.
+3. Gizmo starts with the setup. Pick a mode, paste a free [Groq key](https://console.groq.com/keys) if the mode needs one, and you're done.
 
-There's no installer yet. For now Gizmo is built from source.
+Gizmo needs Windows 10 22H2 or Windows 11, 64-bit. The voice engine comes with the installer, so you don't need Python.
 
-### Build and run
+**About the graphics card.** Speech on your PC (the offline and balanced modes) uses an NVIDIA GPU when [CUDA 12](https://developer.nvidia.com/cuda-downloads) and [cuDNN 9](https://developer.nvidia.com/cudnn-downloads) are installed, and transcribes a sentence in well under a second. Without them it runs on the CPU, which works but takes a few seconds, so on a laptop without a graphics card pick **All online**. The speech model (1.6 GB) downloads the first time it's needed, with a progress bar in the notch.
+
+### Build from source
+
+You need [Bun](https://bun.sh), [Rust](https://rustup.rs) and Python 3.12.
 
 ```powershell
 git clone https://github.com/RudraSomaiya/gizmo.git
@@ -105,7 +120,7 @@ py -3.12 -m venv .venv
 .venv\Scripts\python make_exe.py     # optional: shows "Gizmo" instead of "Python" in Task Manager
 ```
 
-Start everything with `voice\start-voice.vbs`. It opens the notch and dock, and starts the voice engine in the background. The setup opens on its own the first time. Run it again any time from **Settings › Help & setup**.
+Start everything with `voice\start-voice.vbs`. To build the installer like the release does, freeze the voice engine with `.venv\Scripts\pyinstaller gizmo-voice.spec` and run `bun run tauri build --config src-tauri/tauri.release.conf.json`. Pushing a `v*` tag runs the same steps on GitHub Actions and publishes the release.
 
 ## Privacy
 
@@ -132,7 +147,8 @@ gizmo/
 │   ├── llm.py, brain.py  Understanding commands: Groq or Ollama, with tool calling
 │   ├── tools.py          What Gizmo can do: apps, timers, media, files, system
 │   ├── progress.py       Downloads, copies and installs for the notch
-│   └── engine.py         Keeps the chosen mode's models ready
+│   ├── engine.py         Keeps the chosen mode's models ready
+│   └── gizmo_voice.py    Entry point of the installed voice engine (gizmo-voice.spec)
 └── docs/                 Images and extra documentation
 ```
 
@@ -141,16 +157,11 @@ gizmo/
 - Windows only, and the voice keys are fixed to Right Ctrl and Right Alt for now.
 - A download you save to a folder by hand, outside the ones listed above, doesn't show progress. Browsers don't say how big a download will be, so downloads never show a percent.
 - The offline mode needs Ollama installed separately, and a model with tool calling (Qwen 2.5 or Llama 3.2 work).
-- The voice engine starts with the app through `start-voice.vbs`, not through the app's own autostart yet.
-- No signed releases or automatic updates yet. Build from source for now.
+- The installer isn't code-signed yet, and automatic updates aren't switched on: download new versions from the Releases page.
 
-## Credits
+## License
 
-Gizmo is built on [Nectar](https://github.com/kua8/Nectar) by kua8, which is itself a fork of [Bloom](https://github.com/SehajveerSingh2005/bloom) by Sehajveer Singh. The notch, the dock and much of the Rust host come from those projects. The voice engine, the setup, timers, live progress, synced lyrics, magnification and the rest of what's described above were added in Gizmo.
-
-Like Nectar and Bloom, Gizmo is free software under the [GNU GPL v3](LICENSE). You can use, change and share it, as long as what you share stays under the same license and keeps these credits.
-
-Made by [RudraSomaiya](https://github.com/RudraSomaiya).
+Based on [Nectar](https://github.com/kua8/Nectar) by kua8 (a fork of [Bloom](https://github.com/SehajveerSingh2005/bloom) by Sehajveer Singh), rebuilt and extended into Gizmo by [RudraSomaiya](https://github.com/RudraSomaiya). Copyright © 2026 RudraSomaiya. Free software under the [GNU GPL v3](LICENSE).
 
 [badge-tauri]: https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white
 [badge-rust]: https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white
