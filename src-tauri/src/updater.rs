@@ -54,7 +54,7 @@ fn channel_name(app: &AppHandle) -> &'static str {
 /// Manifest of the newest release, pre-releases included (GitHub's `latest` skips them).
 async fn newest_release_manifest() -> Option<tauri::Url> {
     let client = reqwest::Client::builder()
-        .user_agent("Nectar")
+        .user_agent("Gizmo")
         .timeout(Duration::from_secs(CHECK_TIMEOUT_SECS))
         .build()
         .ok()?;
@@ -170,6 +170,12 @@ pub async fn check(app: &AppHandle, force: bool) -> Result<UpdateCheckResult, St
         if let Some(cached) = cached_result(app) {
             return Ok(cached);
         }
+    }
+
+    // Releases only carry a signed latest.json once update signing is set up. Until one does,
+    // there is nothing to update to: say "up to date" instead of failing the check.
+    if newest_release_manifest().await.is_none() {
+        return Ok(UpdateCheckResult::default());
     }
 
     let updater = channel_updater(app).await.build().map_err(|e| e.to_string())?;

@@ -1,6 +1,8 @@
-The first release of Gizmo: a voice assistant, a notch and a dock for Windows.
+Gizmo gets its own look: Hoot, the owl, is the new app icon and logo, in the installer, the taskbar, the dock, Settings and the setup.
 
-**Install:** download `Gizmo_1.0.0_x64-setup.exe` below and run it. Gizmo starts with a short setup that asks where speech and the AI should run (fully offline, balanced, or all online) and helps you get a free Groq key.
+Gizmo is a voice assistant, a notch and a dock for Windows.
+
+**Install:** download `Gizmo_1.0.1_x64-setup.exe` below and run it. Gizmo starts with a short setup that asks where speech and the AI should run (fully offline, balanced, or all online) and helps you get a free Groq key.
 
 **What's in it**
 - Hold **Right Ctrl** for commands and **Right Alt** to dictate; double-tap for hands-free.
