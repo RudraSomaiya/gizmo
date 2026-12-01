@@ -5,3 +5,7 @@ config/groq.key
 logs/
 data/
 config/voice.json
+
+# PyInstaller output (the release workflow builds it)
+dist/
+build/

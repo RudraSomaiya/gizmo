@@ -85,9 +85,12 @@ def ensure_started():
             os.remove(PORT_FILE)
         except FileNotFoundError:
             pass
-        exe = next((e for e in (SPEECH_EXE, PYW) if os.path.exists(e)), sys.executable)
-        _proc = subprocess.Popen([exe, os.path.join(HERE, "stt_worker.py")], cwd=HERE,
-                                 creationflags=subprocess.CREATE_NO_WINDOW)
+        if getattr(sys, "frozen", False):  # installed: the same GizmoVoice.exe runs the worker
+            cmd = [sys.executable, "--stt-worker"]
+        else:
+            exe = next((e for e in (SPEECH_EXE, PYW) if os.path.exists(e)), sys.executable)
+            cmd = [exe, os.path.join(HERE, "stt_worker.py")]
+        _proc = subprocess.Popen(cmd, cwd=HERE, creationflags=subprocess.CREATE_NO_WINDOW)
         log(f"stt worker started (pid {_proc.pid})")
 
 

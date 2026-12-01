@@ -275,6 +275,7 @@ fn main() {
         ])
         .setup(|app| {
             startup::mark("setup started");
+            gizmo_setup::start_voice(app.handle());
             hotkeys::start(app.handle().clone());
             init_taskbar_marker(app.handle());
             // Crash-recovery: if a previous session was force-killed while the native

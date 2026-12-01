@@ -86,3 +86,23 @@ pub fn open_setup_link(url: String) -> Result<(), String> {
     }
     tauri_plugin_opener::open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
+
+/// Installed Gizmo ships its voice engine next to it (resources/voice/GizmoVoice.exe, a PyInstaller
+/// build). Start it with our process id so it quits when we do. A build run from source has no
+/// bundled engine; there voice/start-voice.vbs starts the Python one instead. The engine refuses to
+/// run twice, so starting it when one is already up is harmless.
+pub fn start_voice(app: &tauri::AppHandle) {
+    use std::os::windows::process::CommandExt;
+    use tauri::Manager;
+    let Ok(dir) = app.path().resource_dir() else { return };
+    let exe = dir.join("voice").join("GizmoVoice.exe");
+    if !exe.exists() {
+        return;
+    }
+    let _ = std::process::Command::new(&exe)
+        .arg("--parent")
+        .arg(std::process::id().to_string())
+        .current_dir(exe.parent().unwrap_or(&dir))
+        .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
+        .spawn();
+}

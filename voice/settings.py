@@ -1,15 +1,25 @@
 """Voice settings: defaults, overridden by config/voice.json (created on first run)."""
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CONFIG_DIR = os.path.join(HERE, "config")
+# Installed (a PyInstaller build inside Program Files): settings, logs and models live in the user's
+# profile instead, since the install folder isn't writable. From source: next to the code, as before.
+FROZEN = getattr(sys, "frozen", False)
+# (Not under %LOCALAPPDATA%\Gizmo: a per-user install puts the app, and this engine, there.)
+BASE = os.path.join(os.environ.get("LOCALAPPDATA", HERE), "GizmoVoice") if FROZEN else HERE
+CONFIG_DIR = os.path.join(BASE, "config")
 CONFIG_FILE = os.path.join(CONFIG_DIR, "voice.json")
+_DEV_MODEL = r"D:\Programs\heynixi\models\whisper\faster-whisper-large-v3-turbo"
+_DEV_CUDA = r"D:\Programs\heynixi\user-runtime\cuda"
 
 DEFAULTS = {
-    # Reused from the existing install: nothing is downloaded again.
-    "whisper_model": r"D:\Programs\heynixi\models\whisper\faster-whisper-large-v3-turbo",
-    "cuda_dir": r"D:\Programs\heynixi\user-runtime\cuda",
+    # The speech model: downloaded into the data folder on first use (engine.py), unless one is here.
+    "whisper_model": _DEV_MODEL if not FROZEN and os.path.isdir(_DEV_MODEL)
+    else os.path.join(BASE, "data", "models", "faster-whisper-large-v3-turbo"),
+    # A folder with CUDA 12 / cuDNN 9 DLLs for the GPU. Optional: without it speech runs on the CPU.
+    "cuda_dir": _DEV_CUDA if not FROZEN else os.path.join(BASE, "data", "cuda"),
     "language": "en",
     "beam_size": 1,
     # Seconds without a request before the speech worker quits and frees ~700 MB RAM
@@ -38,8 +48,8 @@ DEFAULTS = {
     # writing and screen vision (all on Qwen) need. Each Groq model has its own free-tier limit.
     "router_models": ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
     "vision_model": "qwen/qwen3.8-27b",
-    "data_dir": os.path.join(HERE, "data"),
-    "log_dir": os.path.join(HERE, "logs"),
+    "data_dir": os.path.join(BASE, "data"),
+    "log_dir": os.path.join(BASE, "logs"),
 }
 
 
