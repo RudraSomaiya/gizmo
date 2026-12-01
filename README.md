@@ -1,221 +1,165 @@
 <div align="center">
 
-<img src="docs/logo.png" width="128" alt="Nectar logo" />
+# Gizmo
 
-<br />
+Hold a key and talk to your PC. Gizmo opens apps, sets timers, types for you and answers questions,<br>
+and it lives in a notch at the top of the screen and a dock at the bottom. Free and open source, for Windows.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-dark.png" />
-  <img src="docs/wordmark-light.png" height="44" alt="Nectar" />
-</picture>
+[![Tauri 2][badge-tauri]][link-tauri]
+[![Rust][badge-rust]][link-rust]
+[![React][badge-react]][link-react]
+[![Python 3.12][badge-python]][link-python]
+[![Windows 10 | 11][badge-windows]][link-windows]
+[![License: GPL-3.0][badge-license]](LICENSE)
 
-<p><strong>A notch and a dock for Windows.<br />Physics-animated, reactive, and built to replace your taskbar.</strong></p>
-
-[![Latest release](https://shieldcn.dev/badge/release-v1.11.0.svg?logo=lu:Tag)](https://github.com/kua8/Nectar/releases/latest)
-[![Downloads](https://badges.kua8.lol/downloads.svg)](https://github.com/kua8/Nectar/releases)
-[![License](https://shieldcn.dev/github/license/kua8/Nectar.svg?logo=lu:Scale)](LICENSE)
-[![Platform](https://shieldcn.dev/badge/platform-Windows.svg?logo=ri:FaWindows)](https://www.microsoft.com/windows)
-
-[**Download**](https://github.com/kua8/Nectar/releases/latest) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [Install](#install) &nbsp;·&nbsp; [Settings](SETTINGS.md) &nbsp;·&nbsp; [Report a bug](https://github.com/kua8/Nectar/issues/new/choose)
-
-<br />
-
-<img src="docs/screenshots/desktop-150.webp" width="860" alt="Nectar's notch and dock on a Windows desktop" />
-
-<br /><br />
-
-<a href="https://nectar.kua8.lol/#trailer">
-  <img src="docs/trailer-preview.svg" width="860" alt="Watch Nectar in action — 40-second trailer" />
-</a>
-
-[**▶ Watch Nectar in action**](https://nectar.kua8.lol/#trailer) · 40 seconds
+<img src="docs/images/notch-timer.png" alt="The notch at the top of the screen showing the date and time, with a timer bubble beside it opened to show a reminder called check the oven, 24:58 left, and pause and cancel buttons" width="880">
 
 </div>
 
-<br />
+## About
 
-> **Disclaimer:** I'm a solo dev and I really DID NOT expect this sudden traction for Nectar. I really appreciate the recent support, and I'm trying my best to release fixes as quickly as possible to keep you all happy. But fixing one issue often causes another one. So moving forward I'll do weekly releases with stable builds, plus a pre-release for smaller fixes, and a toggle to decide which version of Nectar you run. This gives me time to search through all the bugs, find the most critical ones, and also have a private life. Thank you for understanding.
+Windows has a voice assistant problem. Cortana is gone, Copilot is a chat window, and the built-in voice typing only types. Doing something simple by voice, like "set a timer for ten minutes" or "open Spotify and play something", means switching apps and clicking anyway.
 
-> **Antivirus warnings:** Some antivirus programs (Windows, Avast, Kaspersky) have marked Nectar's exe as a trojan or malware. This happens because Nectar isn't code-signed, and code signing certificates are pretty pricey. I sent Nectar to Kaspersky: they confirmed it was a false detection and fixed it, but they turned down my request to join their [Allowlist program](https://www.kaspersky.com/partners/allowlist-program) and gave no reason. So a new build can still get flagged. If yours does, please open an issue and report the file as a false positive to your antivirus vendor (for Kaspersky, newvirus@kaspersky.com). Nectar is open source: anyone can read the code line by line and compile it themselves. I make no money from this project and there is no telemetry or tracking in it. There's a saying, "if it's free, you're the product", and that isn't the case here. I purely enjoy making small projects on the side.
->
-> **Code signing:** I won't be signing Nectar any time soon. A certificate costs a lot, and I'll only get one if donations cover it. If you'd like to help, I'd appreciate any donations through the Buy Me a Coffee link at the bottom of this README or in the side panel. They go towards the signing certificate. If 15 people sent a dollar a month, it would help a lot.
+Gizmo is a small assistant that stays out of the way until you hold a key. **Right Ctrl** is for commands: open and close apps, timers and reminders, media, volume and brightness, questions about the files you have selected. **Right Alt** is for dictation: talk, and Gizmo types into whatever app you're in, with punctuation and without the "um"s. Double-tap either key to keep listening hands-free, and tap it again to stop.
 
-## Features
+Everything Gizmo does shows in a notch at the top of the screen: what it heard, what it's doing, and the result. The same notch also handles music with synced lyrics, timers, live progress for downloads and copies, the calendar and your notifications. A macOS-style dock replaces the taskbar.
 
-| What you get | How |
-| --- | --- |
-| **A notch that does things** | Music, a Control Center you arrange yourself, status, a calendar and a file shelf in one spring-animated island. |
-| **A dock that replaces your taskbar** | Mirrors your real taskbar, same pinned apps and order, with real icons and names, and a dot on apps that want your attention. |
-| **Native where it counts** | The tray opens the real Windows flyout, and Quit ends an app like Task Manager's End task. |
-| **Out of your way** | Fixed, Smart or Peek modes, and both stay hidden over fullscreen games. |
-| **Made for your setup** | Every monitor, one monitor, or a specific one. Solid, glass or Material You styles with your own accent color. English, Turkish, German, Spanish, French, Polish and Arabic. Every option lives in a plain `settings.json`. |
-| **Light on the system** | Audio capture, cursor tracking and thumbnail work pause themselves when nothing needs them. |
+## How it works
 
-<div align="center">
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/island.webp" width="420" alt="The Nectar notch" /></td>
-    <td align="center"><img src="docs/screenshots/dock.webp" width="420" alt="The Nectar dock" /></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>The notch</sub></td>
-    <td align="center"><sub>The dock</sub></td>
-  </tr>
-</table>
-</div>
+| You do this | You get |
+|---|---|
+| Hold **Right Ctrl** and say "open Spotify" | Spotify opens, and the notch says so |
+| Hold **Right Ctrl**: "remind me in 20 minutes to check the oven" | A ring bubble beside the notch counts down with the reminder's name |
+| Hold **Right Alt** and talk | Your words are typed where the cursor is, tidied up |
+| Double-tap **Right Alt** | Hands-free dictation until you tap it again |
+| Select files in Explorer, hold **Right Ctrl**: "what's in these?" | A summary in the notch |
+| Hover the notch | Music, calendar, timers, control center and file shelf |
+| Hover the dock | Icons grow under the pointer, like on a Mac |
 
-## Documentation
+### Three ways to run it
 
-Full documentation is at **[nectar.kua8.lol/docs](https://nectar.kua8.lol/docs)**: every feature, every setting, shortcuts, troubleshooting and how to connect your own AI agent. The settings list is also in [SETTINGS.md](SETTINGS.md).
+The first time Gizmo starts, a short setup asks where the speech and the AI should run. You can change it later in **Settings › Gizmo › Engine**.
 
-## Install
+| Mode | Speech to text | Commands and tidying | Needs | Download |
+|---|---|---|---|---|
+| **Fully offline** | Whisper on your PC | A model in [Ollama](https://ollama.com) on your PC | A graphics card with 8 GB of video memory | About 6 GB |
+| **Balanced** (default) | Whisper on your PC | [Groq](https://console.groq.com) | A free Groq key | 1.6 GB |
+| **All online** | Groq's hosted Whisper | Groq | A free Groq key and internet | Nothing extra |
 
-1. Download the installer from the [latest release](https://github.com/kua8/Nectar/releases/latest).
-2. Choose **Just me** or **All users**. An all-users install asks for administrator permission once.
-3. Nectar starts with a short splash, then the notch and dock appear together.
+All online is the one for laptops without a graphics card: speech goes to Groq's Whisper and comes back as text, and the AI runs there too, so the laptop does almost no work. Gizmo never talks back out loud, so there's no text-to-speech in any mode.
 
-Nectar updates itself: a green dot on the notch means an update is ready, and **Auto Update** in **Settings › About** installs it for you. Turn on **Get pre-releases** there to receive early builds before the weekly release. **Uninstall** from Windows Settings › Apps or from **Settings › About**, either puts your taskbar back.
+<img src="docs/images/setup.png" alt="The setup screen asking how Gizmo should listen and think, with three cards: Fully offline, Balanced (recommended, selected) and All online" width="880">
 
-<details>
-<summary>Verify your download</summary>
+## The notch
 
-<br />
+The notch sits at the top centre of the screen and grows when there's something to show.
 
-Only download Nectar from the [releases page](https://github.com/kua8/Nectar/releases) of this repository. Each release has a `SHA256SUMS.txt`. Compare the output of this command with the matching line:
+**Timers** live in a small black bubble beside it, with a ring that empties as time runs out. Hover the bubble for the numbers, which roll like an odometer, plus pause and cancel. Open the notch to set one yourself: click the minutes or the seconds and type, so 150 minutes is just "150".
+
+<img src="docs/images/timer-panel.png" alt="The open notch with a month calendar on the left and a timer on the right showing 05:00 with round start and reset buttons" width="880">
+
+**Downloads, copies and installs** widen the notch a little and draw a bar along its bottom edge, even when the notch is closed. Hover it to see every task with its own bar.
+
+<img src="docs/images/notch-tasks.png" alt="The notch listing three running tasks: copying 1,204 photos at 62%, ubuntu-24.04.iso at 812 MB, and Blender Setup at 31%" width="880">
+
+- Explorer copies, moves, deletes and extracts show a real percent, wherever they happen.
+- Installers with a standard progress bar (MSI, Inno Setup, NSIS and most others) show a percent too, and so do 7-Zip and WinRAR.
+- Browser downloads show the size so far and the speed. Gizmo watches your Downloads folder, the Desktop and the folders Chrome, Brave, Edge and Vivaldi save to.
+
+**Music** shows the album art and a live waveform of what's playing. The player has a progress bar you can drag, and the lyrics button opens time-synced lyrics from [LRCLIB](https://lrclib.net) next to it. Pin them and a single line of lyrics stays in the notch as the song plays.
+
+**Notifications** from your apps show in the notch with the app's icon for a few seconds. They stay quiet during Do Not Disturb.
+
+## The dock
+
+<img src="docs/images/dock.png" alt="The dock at the bottom of the screen with Spotify magnified under the pointer and its neighbours slightly larger" width="880">
+
+The dock replaces the taskbar. Icons near the pointer grow and push their neighbours aside, and an app you open bounces until it's ready. It also has window previews, unread badges, drag-to-reorder, pinned and running groups, and media controls in the preview. Magnification can be turned off in **Settings › Dock**.
+
+## Getting started
+
+### Requirements
+
+- Windows 10 22H2 or Windows 11, 64-bit.
+- [Bun](https://bun.sh) and [Rust](https://rustup.rs) to build the app.
+- Python 3.12 for the voice engine.
+- For the offline and balanced modes, an NVIDIA graphics card makes speech much faster. Without one, Whisper runs on the CPU, which works but is slow, so pick **All online**.
+
+There's no installer yet. For now Gizmo is built from source.
+
+### Build and run
 
 ```powershell
-Get-FileHash .\Nectar-Setup-<version>.exe -Algorithm SHA256
-```
-
-</details>
-
-## Usage
-
-**Notch panels.** Scroll or swipe on the notch to change panel.
-
-| Panel | What it does |
-| --- | --- |
-| **Music** | Album art, track info, playback controls, a visualizer, and a switch between several playing apps. |
-| **Control Center** | Wi-Fi, Bluetooth, Do Not Disturb, volume and brightness. Drag tiles, buttons and sliders into your own layout. |
-| **Status** | Battery (hidden on desktops without one) and weather, in a layout you choose. |
-| **Calendar** | Day, week, month and agenda views, a countdown timer with presets and a stopwatch. |
-| **Shelf** | Drop files or text on the notch and drag them out later. |
-
-**AI agents.** Turn on Settings > Notch > AI agents and the notch shows what an agent is doing, with a mascot and Allow or Deny buttons. Claude Code works out of the box. To connect your own tool, see the [agent guide](docs/agents.md).
-
-**Visibility modes.** The notch and the dock each have their own.
-
-| Mode | Behavior |
-| --- | --- |
-| **Fixed** | Always visible. The dock reserves screen space like a normal taskbar. |
-| **Smart** | Hides when another window overlaps it and reveals on hover. |
-| **Peek** | Hidden until the cursor reaches the screen edge, or a media event arrives. |
-
-In Smart and Peek both stay hidden, and click-through, while a fullscreen app is in front.
-
-**Multiple monitors.** Under **Show On**, pick **Primary Monitor** (the default), **All Monitors** or a **Specific Monitor** for the dock and the notch separately. Each extra monitor gets its own windows, so **All Monitors** uses more memory than a single display.
-
-## Troubleshooting
-
-<details>
-<summary><b>The dock shows over my game</b></summary>
-
-<br />
-
-Nectar hides the dock and notch over a fullscreen window that covers the whole monitor, in Smart and Peek. Fixed mode stays visible by design. If something still appears, open an issue with the game and its display mode (fullscreen, borderless or windowed).
-
-</details>
-
-<details>
-<summary><b>The Windows taskbar did not come back</b></summary>
-
-<br />
-
-Start Nectar again, it restores the taskbar on launch even after a crash. Uninstalling from Windows Settings › Apps or from **Settings › About** brings it back too.
-
-</details>
-
-<details>
-<summary><b>Nectar uses a lot of memory</b></summary>
-
-<br />
-
-Every window runs in its own WebView2 process, so each monitor adds a notch and a dock. Set **Show On** to one monitor to cut it down.
-
-</details>
-
-<details>
-<summary><b>Brightness does not change on my external monitor</b></summary>
-
-<br />
-
-External monitors are controlled over DDC/CI. Turn DDC/CI on in the monitor's own menu, and connect it directly if you use a dock or adapter, since some do not pass it on.
-
-</details>
-
-<details>
-<summary><b>Something else is broken</b></summary>
-
-<br />
-
-Open **Settings › Diagnostics › Copy Diagnostics** and paste the result into a [bug report](https://github.com/kua8/Nectar/issues/new/choose). It includes your versions, monitors and recent log.
-
-</details>
-
-## Build from source
-
-You need [Rust](https://rustup.rs/) and [Bun](https://bun.sh/) on Windows.
-
-```bash
-git clone https://github.com/kua8/Nectar.git
-cd Nectar
+git clone https://github.com/RudraSomaiya/gizmo.git
+cd gizmo
 bun install
-bun run tauri dev
+bun run tauri build --no-bundle
 ```
 
-`bun run tauri build` makes a release build. Before a pull request, read [CONTRIBUTING.md](CONTRIBUTING.md).
+The app is `src-tauri\target\release\gizmo.exe`. Then set up the voice engine:
 
-## Roadmap
+```powershell
+cd voice
+py -3.12 -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python make_exe.py     # optional: shows "Gizmo" instead of "Python" in Task Manager
+```
 
-These are ideas under consideration, not promises. Requests come from [issues](https://github.com/kua8/Nectar/issues) and [Discussions](https://github.com/kua8/Nectar/discussions).
+Start everything with `voice\start-voice.vbs`. It opens the notch and dock, and starts the voice engine in the background. The setup opens on its own the first time. Run it again any time from **Settings › Help & setup**.
 
-**Next**
-- [ ] Code signing for the installer and exe (only when donations cover the certificate)
-- [ ] Connect to a specific Wi-Fi network or Bluetooth device from the notch
-- [ ] Background tray programs (antivirus, VPN) in the notch
-- [ ] Lower memory use on several monitors, with Settings loaded on demand
-- [ ] A quick-ask box in the notch that runs a command you set up yourself
-- [ ] Easier access to the per-app volume mixer
+## Privacy
 
-**Done recently**
-- [x] Floating dock, a notch on/off toggle and a ping widget
-- [x] Date in the notch
-- [x] Better multi-monitor behavior: fullscreen and maximized windows on another monitor, per-monitor modes
-- [x] Polish translation and more translated settings
-- [x] Stable and pre-release update channels
-- [x] Multiple media sessions, Task Manager in the dock menu, show desktop corner
+- **Fully offline:** nothing about your voice or your commands leaves the PC.
+- **Balanced:** the audio stays on your PC. The text of a command or a dictation goes to Groq to be understood or tidied.
+- **All online:** the audio of each key press goes to Groq to be turned into text.
+- The Groq key is kept in Windows Credential Manager, not in a file.
+- Music lyrics send only the song's title, artist and length to LRCLIB.
+- Gizmo has no account, no analytics and no telemetry.
 
-See the [open issues](https://github.com/kua8/Nectar/issues) for requests and known bugs.
+## Project layout
 
-## Built with
+```
+gizmo/
+├── src/                  The notch, dock and Settings (React + framer-motion)
+│   ├── App.tsx           The notch: modes, music, timers, progress, voice view
+│   ├── Dock.tsx          The dock, with dockMagnify.ts for the magnification
+│   ├── components/       TimerBubble, ProgressStrip, MusicLyrics, VoicePanel, NotchClock…
+│   └── settings/         Settings pages and the setup wizard
+├── src-tauri/            The Rust host: windows, Windows APIs, media, audio, agent API
+├── voice/                The voice engine (Python)
+│   ├── core.py           Hotkeys, recording, the pipeline from speech to action
+│   ├── stt.py            Speech to text: local Whisper worker or Groq
+│   ├── llm.py, brain.py  Understanding commands: Groq or Ollama, with tool calling
+│   ├── tools.py          What Gizmo can do: apps, timers, media, files, system
+│   ├── progress.py       Downloads, copies and installs for the notch
+│   └── engine.py         Keeps the chosen mode's models ready
+└── docs/                 Images and extra documentation
+```
 
-[![Tauri](https://img.shields.io/badge/Tauri-24C8D8?style=for-the-badge&logo=tauri&logoColor=white)](https://tauri.app/)
-[![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+## Known limitations
 
-## Support
-
-Nectar is free and open source. If it makes your desktop nicer, you can support its development.
-
-[![Sponsor](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/kua8)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/kua8)
-
-## License
-
-Nectar is open source under the [GPLv3](LICENSE).
+- Windows only, and the voice keys are fixed to Right Ctrl and Right Alt for now.
+- A download you save to a folder by hand, outside the ones listed above, doesn't show progress. Browsers don't say how big a download will be, so downloads never show a percent.
+- The offline mode needs Ollama installed separately, and a model with tool calling (Qwen 2.5 or Llama 3.2 work).
+- The voice engine starts with the app through `start-voice.vbs`, not through the app's own autostart yet.
+- No signed releases or automatic updates yet. Build from source for now.
 
 ## Credits
 
-Nectar began as a fork of [Bloom](https://github.com/SehajveerSingh2005/bloom) by Sehajveer Singh, and the original concept and the codebase it grew from are theirs. Nectar has since been rebuilt and is maintained independently, with its own features, fixes and direction. Thanks to everyone listed on the [contributors page](https://github.com/kua8/Nectar/graphs/contributors).
+Gizmo is built on [Nectar](https://github.com/kua8/Nectar) by kua8, which is itself a fork of [Bloom](https://github.com/SehajveerSingh2005/bloom) by Sehajveer Singh. The notch, the dock and much of the Rust host come from those projects. The voice engine, the setup, timers, live progress, synced lyrics, magnification and the rest of what's described above were added in Gizmo.
+
+Like Nectar and Bloom, Gizmo is free software under the [GNU GPL v3](LICENSE). You can use, change and share it, as long as what you share stays under the same license and keeps these credits.
+
+Made by [RudraSomaiya](https://github.com/RudraSomaiya).
+
+[badge-tauri]: https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white
+[badge-rust]: https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white
+[badge-react]: https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black
+[badge-python]: https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white
+[badge-windows]: https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white
+[badge-license]: https://img.shields.io/badge/License-GPL--3.0-blue
+[link-tauri]: https://tauri.app
+[link-rust]: https://www.rust-lang.org
+[link-react]: https://react.dev
+[link-python]: https://www.python.org
+[link-windows]: https://www.microsoft.com/windows
