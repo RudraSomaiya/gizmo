@@ -1,10 +1,10 @@
-# Nectar Settings Reference
+# Gizmo Settings Reference
 
-All settings are stored in `settings.json` in the app config directory (`%APPDATA%/com.kua8.nectar/`, derived from the Tauri app identifier). The file is a flat JSON object with `nectar-` prefixed keys. Nectar watches this file for external changes and applies them in real-time.
+All settings are stored in `settings.json` in the app config directory (`%APPDATA%/com.kua8.nectar/`, derived from the Tauri app identifier). The file is a flat JSON object with `nectar-` prefixed keys. Gizmo watches this file for external changes and applies them in real-time.
 
 ## Quick Start
 
-Edit `settings.json` with any text editor while Nectar is running. Changes are applied immediately — no restart required.
+Edit `settings.json` with any text editor while Gizmo is running. Changes are applied immediately — no restart required.
 
 ```json
 {
@@ -21,7 +21,7 @@ Edit `settings.json` with any text editor while Nectar is running. Changes are a
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `nectar-dock-enabled` | `"true"` / `"false"` | `"true"` | Show or hide the Nectar Dock (taskbar replacement). |
+| `nectar-dock-enabled` | `"true"` / `"false"` | `"true"` | Show or hide the Gizmo Dock (taskbar replacement). |
 | `nectar-notch-enabled` | `"true"` / `"false"` | `"true"` | Show or hide the notch. The dock and the hotkeys keep working. |
 | `nectar-dock-mode` | `"fixed"` / `"smart"` / `"peek"` | `"smart"` | Dock visibility behavior. **fixed** = always visible as AppBar. **smart** = auto-hide when overlapped by another window or a fullscreen app. **peek** = hidden until cursor approaches bottom edge. Smart/peek still reveal on hover and are clickable even over a fullscreen app — only a thin pre-emptive strip right at the screen edge stays click-through, so other apps' own edge-hugging UI (e.g. a Snipping Tool selection) is never intercepted. |
 | `nectar-dock-preview-enabled` | `"true"` / `"false"` | `"true"` | Show window thumbnail previews when hovering dock icons. |
@@ -31,7 +31,7 @@ Edit `settings.json` with any text editor while Nectar is running. Changes are a
 | `nectar-dock-search-enabled` | `"true"` / `"false"` | `"true"` | Show a search icon next to Start. What it opens is set by `nectar-dock-search-provider`. |
 | `nectar-dock-search-provider` | `"windows"` / `"cmdpal"` / `"ptrun"` / `"raycast"` / `"shortcut"` | `"windows"` | What the dock's search icon opens. **windows** = Windows Search (Win+S). **cmdpal** = PowerToys Command Palette and **ptrun** = PowerToys Run, opened the same way as their own hotkey, so they follow your PowerToys settings. **raycast** = presses Raycast's shortcut (`nectar-dock-search-shortcut`, or Alt+Space if empty), since Raycast for Windows can't be opened by another app yet. **shortcut** = presses `nectar-dock-search-shortcut` for any other launcher. If the chosen launcher isn't running, or the shortcut can't be read, Windows Search opens instead and the dock shows why above the search icon. Legacy Mode always uses Windows Search. |
 | `nectar-dock-search-shortcut` | string | `""` | Shortcut pressed for `raycast` and `shortcut`, written like `"Alt+Space"` or `"Win+Ctrl+K"`: any of Win, Ctrl, Alt, Shift, then one key (a letter, digit, F1 to F24, Space, Enter, Tab, Esc, arrows, Home, End, PageUp, PageDown, Insert, Delete, Backspace, or one of `` ` - = , . / ; ' [ ] \ ``). |
-| `nectar-dock-calendar-enabled` | `"true"` / `"false"` | `"true"` | Show a calendar icon next to the search icon that opens the Calendar window. The Calendar window is also in the dock's Nectar Options menu, the tray menu, and the notch calendar's open button. |
+| `nectar-dock-calendar-enabled` | `"true"` / `"false"` | `"true"` | Show a calendar icon next to the search icon that opens the Calendar window. The Calendar window is also in the dock's Gizmo Options menu, the tray menu, and the notch calendar's open button. |
 | `nectar-dock-tray-enabled` | `"true"` / `"false"` | `"true"` | Show a ^ button in the dock that opens the hidden tray icons popup. Hidden in Legacy Mode. |
 | `nectar-dock-taskview-enabled` | `"true"` / `"false"` | `"false"` | Show a Task View button next to the calendar icon (Win+Tab). Hidden in Legacy Mode. |
 | `nectar-dock-show-desktop-corner` | `"true"` / `"false"` | `"false"` | Show a thin bar at the right end of the dock that shows the desktop (Win+D) when clicked, and do the same for a click in the very bottom-right corner of the screen (a 6 px square on the dock's monitor, not while a fullscreen app is in front). |
@@ -39,12 +39,12 @@ Edit `settings.json` with any text editor while Nectar is running. Changes are a
 | `nectar-dock-console-windows` | `"true"` / `"false"` | `"false"` | Show Command Prompt, batch script and PowerShell console windows (hosted by conhost) as running apps in the dock. Windows Terminal windows always show. |
 | `nectar-debug-battery` | `"level,charging"`, e.g. `"15,false"` | unset | Development builds only. Fakes a battery at that level, for testing the low battery label on a desktop PC. Ignored in releases. |
 | `nectar-dock-indicator` | `"bar"` / `"fixed"` / `"dots"` | `"bar"` | The mark under a running app. `"bar"` gets longer when the app has several windows, `"fixed"` is always the same bar, `"dots"` shows one dot per window (up to 4). |
-| `nectar-dock-menu-items` | JSON array of `"calendar"`, `"settings"`, `"taskmgr"`, `"restart"`, `"clearicons"`, `"quit"` | all six | Which entries show under Nectar Options when you right-click the dock. The submenu is left out when none are on. |
+| `nectar-dock-menu-items` | JSON array of `"calendar"`, `"settings"`, `"taskmgr"`, `"restart"`, `"clearicons"`, `"quit"` | all six | Which entries show under Gizmo Options when you right-click the dock. The submenu is left out when none are on. |
 | `nectar-dock-drives` | JSON array, e.g. `["C","D"]` | `[]` | Drive letters to show as dock buttons that open the drive in Explorer. Hidden in Legacy Mode. |
 | `nectar-dock-names` | JSON object of `{"<app id>": "<name>"}` | `{}` | Custom names for pinned dock apps, set with Rename in the app's right-click menu. Only changes the name shown in the tooltip; an empty or unchanged name removes the entry. |
 | `nectar-dock-hidden-apps` | JSON array of `{"id","name"}` | `[]` | Running apps hidden from the dock with Hide from Dock in the right-click menu. Restore them in Settings > Dock. |
 | `nectar-dock-icon-only` | `"true"` / `"false"` | `"false"` | Minimal icon-only style (no background/padding around icons). |
-| `nectar-start-icon` | `"default"` / `"windows"` / `custom:<data URI>` | `"default"` | Start button icon in the dock: the Nectar logo, the Windows logo, or an uploaded image (`custom:` followed by its data URI). |
+| `nectar-start-icon` | `"default"` / `"windows"` / `custom:<data URI>` | `"default"` | Start button icon in the dock: the Gizmo logo, the Windows logo, or an uploaded image (`custom:` followed by its data URI). |
 | `nectar-dock-adaptive` | `"true"` / `"false"` | `"false"` | Fixed dock only. Stretch the dock to full width like a traditional taskbar while a window is maximized, and contract back when it's restored. |
 | `nectar-dock-float-gap` | `"0"` / `"8"` / `"16"` / `"28"` | `"0"` | Lifts the dock off the bottom edge by this many pixels so it floats like an island, with rounded corners all round. `"0"` keeps it attached. Ignored while the adaptive dock is stretched.|
 | `nectar-dock-win-number-enabled` | `"true"` / `"false"` | `"true"` | When the taskbar is replaced, Win+1 through Win+9 activate the matching pinned dock app (focus/minimize if running, launch otherwise) instead of the native taskbar slots. |
@@ -60,10 +60,10 @@ Edit `settings.json` with any text editor while Nectar is running. Changes are a
 | `nectar-notch-timer-progress` | `"true"` / `"false"` | `"true"` | Show an edge progress bar along the bottom of the notch while a timer or Pomodoro session is active. |
 | `nectar-notch-scroll-direction` | `"down"` / `"up"` | `"down"` | Which way to scroll over the notch to reach the next panel. `"down"` goes to the next panel when you scroll down; `"up"` reverses it. |
 | `nectar-notch-scroll-volume` | `"true"` / `"false"` | `"false"` | Scroll with mouse wheel over the volume, brightness and mixer sliders to adjust them. |
-| `nectar-agent-api` | `"true"` / `"false"` | `"false"` | Let AI agents on this computer show their status next to the notch. When on, Nectar listens on `127.0.0.1` only, on a random port, and writes the port and a token to `agent.json` in the settings folder. Agents report with `nectar.exe agent <working|needs-input|done|error|clear> [--name NAME] [--project PROJECT]`. Takes effect after a restart. |
+| `nectar-agent-api` | `"true"` / `"false"` | `"false"` | Let AI agents on this computer show their status next to the notch. When on, Gizmo listens on `127.0.0.1` only, on a random port, and writes the port and a token to `agent.json` in the settings folder. Agents report with `nectar.exe agent <working|needs-input|done|error|clear> [--name NAME] [--project PROJECT]`. Takes effect after a restart. |
 | `nectar-agent-sounds` | `"true"` / `"false"` | `"true"` | Play a sound when an AI agent needs input, finishes or fails. Each of the three sounds can be replaced with your own mp3, wav, ogg or m4a file (up to 3 MB) from Settings > Notch > AI agents; the files are kept in the `sounds` folder in the settings folder. |
 | `nectar-agent-sound-needs_input`, `nectar-agent-sound-done`, `nectar-agent-sound-error` | `"true"` / `"false"` | `"true"`, `"false"`, `"true"` | Turn the sound for one state on or off (needs input, done, error). Only used while `nectar-agent-sounds` is on. The done sound is off by default. |
-| `nectar-shelf-persist` | `"true"` / `"false"` | `"false"` | Keep the notch shelf's items after Nectar restarts. The shelf holds files (as links, not copies) and text dropped on the notch; at most 10, newest first. Off clears them when Nectar closes. Files that no longer exist are dropped on start. |
+| `nectar-shelf-persist` | `"true"` / `"false"` | `"false"` | Keep the notch shelf's items after Gizmo restarts. The shelf holds files (as links, not copies) and text dropped on the notch; at most 10, newest first. Off clears them when Gizmo closes. Files that no longer exist are dropped on start. |
 | `nectar-notch-remember-mode` | `"true"` / `"false"` | `"false"` | When the cursor leaves the notch and comes back, reopen the Control Center or Calendar panel you were on instead of resetting to the default (status or music). |
 | `nectar-panel-control-center-enabled` | `"true"` / `"false"` | `"true"` | Include the Control Center when scrolling through the notch panels. |
 | `nectar-panel-status-enabled` | `"true"` / `"false"` | `"true"` | Include the Status panel when switching panels. It is also skipped when no status widgets are set. |
@@ -82,7 +82,7 @@ The dock and the notch each choose their monitors separately. In Settings this i
 | `nectar-notch-monitor-mode` | `"primary"` / `"all"` / `"specific"` | `"primary"` | Where the notch appears. Same values as the dock. |
 | `nectar-notch-monitor-id` | string | `""` | Windows display name of the monitor to use when the notch mode is `"specific"`. Set automatically when you pick a monitor in Settings. |
 
-If the chosen monitor is unplugged, Nectar falls back to the primary display.
+If the chosen monitor is unplugged, Gizmo falls back to the primary display.
 
 With **All Monitors** and more than one display, the **Per-Monitor Behavior** toggle on the Dock and Notch tabs gives each monitor its own Fixed / Smart / Peek. Turning it off goes back to one behavior for all of them.
 
@@ -127,7 +127,7 @@ With **All Monitors** and more than one display, the **Per-Monitor Behavior** to
 
 ### Calendar Sync (links and CalDAV)
 
-Read-only sync of your calendars into the notch calendar. Open Settings › Notch › Calendar Sync (shown while Calendar is on). There are two ways to connect, and you can use both at once. Nectar never writes to a server.
+Read-only sync of your calendars into the notch calendar. Open Settings › Notch › Calendar Sync (shown while Calendar is on). There are two ways to connect, and you can use both at once. Gizmo never writes to a server.
 
 - **Calendar links** need no password: paste a Google, iCloud, Outlook, Proton, Nextcloud or any other `.ics` / `webcal://` link. Repeating events, exceptions and time zones are expanded locally.
 - **CalDAV account** (Nextcloud, iCloud, or any CalDAV server) also reads private calendars, using an app password.
@@ -139,9 +139,9 @@ Read-only sync of your calendars into the notch calendar. Open Settings › Notc
 | `nectar-caldav-username` | string | `""` | Account username. |
 | `nectar-caldav-interval` | number string | `"15"` | Minutes between background syncs. Minimum `5`. |
 
-`nectar-caldav-interval` applies to every source, links included. After Nectar restarts or crashes it syncs right away instead of waiting out the interval, and retries a few times if the network isn't back yet.
+`nectar-caldav-interval` applies to every source, links included. After Gizmo restarts or crashes it syncs right away instead of waiting out the interval, and retries a few times if the network isn't back yet.
 
-Secrets are **not** in `settings.json`. The CalDAV app password lives in Windows Credential Manager as `Nectar CalDAV`, and each calendar link (which acts like a password, since anyone holding it can read the calendar) lives there as `Nectar Calendar Link`. Everything else is local to the app config directory:
+Secrets are **not** in `settings.json`. The CalDAV app password lives in Windows Credential Manager as `Gizmo CalDAV`, and each calendar link (which acts like a password, since anyone holding it can read the calendar) lives there as `Gizmo Calendar Link`. Everything else is local to the app config directory:
 
 | File | Contents |
 |------|----------|
@@ -165,9 +165,9 @@ Removing a link or disconnecting the account deletes its stored secret and cache
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `nectar-volume-overlay-enabled` | `"true"` / `"false"` | `"true"` | Show Nectar volume HUD when volume changes (replaces native Windows OSD). |
+| `nectar-volume-overlay-enabled` | `"true"` / `"false"` | `"true"` | Show Gizmo volume HUD when volume changes (replaces native Windows OSD). |
 | `nectar-volume-edge-enabled` | `"true"` / `"false"` | `"true"` | Trigger volume HUD by hovering the left screen edge. |
-| `nectar-brightness-overlay-enabled` | `"true"` / `"false"` | `"true"` | Show Nectar brightness HUD when brightness changes. |
+| `nectar-brightness-overlay-enabled` | `"true"` / `"false"` | `"true"` | Show Gizmo brightness HUD when brightness changes. |
 | `nectar-brightness-edge-enabled` | `"true"` / `"false"` | `"true"` | Trigger brightness HUD by hovering the right screen edge. |
 | `nectar-edge-delay` | number string (ms) | `"300"` | How long the cursor has to rest on the left or right screen edge before the volume or brightness HUD appears. `0` shows it instantly. Only the edge strip of the primary monitor counts, so being on another monitor never opens the HUD. |
 | `nectar-volume-side` | `"left"` / `"right"` | `"left"` | Screen edge the volume slider appears on. The brightness slider is moved to the opposite edge when both would share one. |
@@ -184,7 +184,7 @@ Removing a link or disconnecting the account deletes its stored secret and cache
 | `nectar-theme-brightness` | float string | `"0.15"` | Background brightness for custom/adaptive themes (0.0 to 1.0). |
 | `nectar-theme-style` | `"solid"` / `"frosted"` / `"liquid"` / `"material"` | `"solid"` | How the notch, dock and volume/brightness overlays are drawn. **solid** = plain fill. **frosted** = milky haze with fine grain. **liquid** = clear glass with bright rims and a sheen. **material** = Material You tonal palette built from the accent color (the Windows accent when the accent is `mono`). Picking a style in Settings also sets `nectar-theme-opacity` to the value it is tuned for (0.8, 0.6, 0.45, 0.96). The notch and dock windows are transparent, so the glass styles show a blurred copy of the wallpaper on their monitor behind them, lined up with the screen (a solid color desktop shows that color). When an app window is behind them, they switch to a see-through tint so that window shows through instead. The volume/brightness overlays always use the tint. The notch uses a denser fill (at least 82%) while the calendar, command center or shelf is open, so the text stays readable. Legacy Mode always uses Solid with monochrome highlights. |
 | `nectar-glass-wallpaper` | `"true"` / `"false"` | `"false"` | Frosted and Liquid only. Show a blurred copy of the desktop wallpaper behind the notch and dock, and the window behind them when there is one. Off keeps the plain tint. Animated wallpapers (Wallpaper Engine) are not shown. |
-| `nectar-sync-windows-accent` | `"true"` / `"false"` | `"false"` | Only with a custom accent (`nectar-theme-accent` = `custom`). Also sets the Windows system accent to `nectar-theme-accent-color`: the DWM `AccentColor`, `ColorizationColor` and `ColorizationAfterglow` values and the Explorer `AccentColorMenu`, `StartColorMenu` and `AccentPalette` values under `HKCU`. The first time it is turned on Nectar saves the previous values to `windows-accent-backup.json` in the settings folder, and turning it off writes them back and deletes the file. |
+| `nectar-sync-windows-accent` | `"true"` / `"false"` | `"false"` | Only with a custom accent (`nectar-theme-accent` = `custom`). Also sets the Windows system accent to `nectar-theme-accent-color`: the DWM `AccentColor`, `ColorizationColor` and `ColorizationAfterglow` values and the Explorer `AccentColorMenu`, `StartColorMenu` and `AccentPalette` values under `HKCU`. The first time it is turned on Gizmo saves the previous values to `windows-accent-backup.json` in the settings folder, and turning it off writes them back and deletes the file. |
 | `nectar-theme-accent` | `"mono"` / `"system"` / `"custom"` | `"mono"` | Color for toggles, active buttons, sliders, progress bars and today's date. **mono** = the text color (the classic look). **system** = Windows accent. **custom** = `nectar-theme-accent-color`. Ignored in Legacy Mode. |
 | `nectar-theme-accent-color` | hex string | `"#0a84ff"` | Accent used when `nectar-theme-accent` is `custom`. |
 | `nectar-corners-enabled` | `"true"` / `"false"` | `"false"` | Render rounded screen corner overlays on top edges. |
@@ -194,7 +194,7 @@ Removing a link or disconnecting the account deletes its stored secret and cache
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `nectar-net-widget-mode` | `"speed"` / `"status"` | `"speed"` | What the `net` status widget shows. **speed** = live upload and download speed. **status** = an icon for Wi-Fi, Ethernet or offline, with a tooltip. Set in Settings > Notch > Network widget. |
-| `nectar-notch-hotkey` | string | `""` | Global shortcut that hides the notch until pressed again, written like `"Ctrl+Alt+N"`: any of Win, Ctrl, Alt, Shift, then one key (same keys as `nectar-dock-search-shortcut`). Empty is off. If another program already uses the shortcut, Nectar logs it and the shortcut does nothing. Set in Settings > Notch > Shortcut by clicking the box and pressing the keys. The hidden state is not saved: the notch is back after a restart. |
+| `nectar-notch-hotkey` | string | `""` | Global shortcut that hides the notch until pressed again, written like `"Ctrl+Alt+N"`: any of Win, Ctrl, Alt, Shift, then one key (same keys as `nectar-dock-search-shortcut`). Empty is off. If another program already uses the shortcut, Gizmo logs it and the shortcut does nothing. Set in Settings > Notch > Shortcut by clicking the box and pressing the keys. The hidden state is not saved: the notch is back after a restart. |
 | `nectar-status-widgets` | JSON string | `{"left":["weather"],"right":["battery"]}` | Widget layout in collapsed notch. Available: `"weather"`, `"battery"`, `"cpu"`, `"ram"`, `"disk"`, `"net"`, `"ping"`. The `"battery"` widget (and its low-battery/charging pulses) is automatically suppressed on desktops with no physical battery — detected via Windows' `PowerManager.BatteryStatus`, not the browser's Battery API (which fakes a permanent "100%, charging" reading on desktops). It's also silently dropped from a placed config on such machines, even if set manually or imported from a laptop's settings file. |
 | `nectar-ping-host` | `"host:port"` | `"1.1.1.1:443"` | Target of the `"ping"` status widget. It measures how long a TCP connection takes every 5 seconds, only while the widget is placed. |
 
@@ -231,19 +231,19 @@ Example:
 
 ## Event System
 
-Nectar uses two Tauri events for settings synchronization:
+Gizmo uses two Tauri events for settings synchronization:
 
 ### `settings-changed`
 - **Emitted by:** `save_setting` command (frontend or backend)
 - **Payload:** `{ "key": "nectar-...", "value": ... }`
-- **Purpose:** Broadcasts changes made through the Nectar UI to all windows
-- **Key format:** Nectar-prefixed keys as-is (e.g. `"nectar-dock-mode"`)
+- **Purpose:** Broadcasts changes made through the Gizmo UI to all windows
+- **Key format:** Gizmo-prefixed keys as-is (e.g. `"nectar-dock-mode"`)
 
 ### `settings-external-changed`
 - **Emitted by:** File watcher (detects external edits to `settings.json`)
 - **Payload:** `{ "key": "nectar-...", "value": ... }` or `{ "key": "nectar-...", "value": null }` for removed keys
 - **Purpose:** Broadcasts changes made by external editors (VS Code, notepad, scripts)
-- **Key format:** Nectar-prefixed keys as-is
+- **Key format:** Gizmo-prefixed keys as-is
 - **Behavior:** Also syncs values to `localStorage` for instant frontend reads
 
 ### Flow

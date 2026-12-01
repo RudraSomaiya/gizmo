@@ -1,4 +1,5 @@
 import { emit } from "@tauri-apps/api/event";
+import { invoke } from "@tauri-apps/api/core";
 import { Compass, Download, FlaskConical, RefreshCw, FileDown, Upload, RotateCcw, Trash2 } from "lucide-react";
 import { SettingRow } from "./SettingRow";
 import { useT } from "../i18n";
@@ -200,6 +201,10 @@ export function AboutTab({
 
       <div className="about-footer">
         <p>{t("about.footer")}</p>
+        <button className="about-link" onClick={() => invoke("open_setup_link", { url: "https://github.com/RudraSomaiya/gizmo" }).catch(() => {})}>
+          {t("about.github")}
+        </button>
+        <p className="about-credit">{t("about.credit")}</p>
       </div>
     </div>
   );

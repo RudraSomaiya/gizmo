@@ -1,21 +1,21 @@
-# Contributing to Nectar
+# Contributing to Gizmo
 
 Thanks for wanting to help. Bug reports, ideas, translations and pull requests are all welcome.
 
 ## Before you start
 
-- **Found a bug?** Open an [issue](https://github.com/kua8/Nectar/issues/new/choose) with the bug form. The version, your Windows build, and **Copy Diagnostics** from Settings > Diagnostics make a big difference.
-- **Have a question or an idea?** Start a [discussion](https://github.com/kua8/Nectar/discussions) first, or a feature request if it is concrete.
+- **Found a bug?** Open an [issue](https://github.com/RudraSomaiya/gizmo/issues/new/choose) with the bug form. The version, your Windows build, and **Copy Diagnostics** from Settings > Diagnostics make a big difference.
+- **Have a question or an idea?** Start a [discussion](https://github.com/RudraSomaiya/gizmo/discussions) first, or a feature request if it is concrete.
 - **Want to send a pull request for a new feature?** Please open an issue or discussion first so we can agree on it before you spend time on it. Bug fixes, translations and documentation fixes can go straight to a pull request.
-- **Security problem?** Do not open an issue. Report it privately in the [Security tab](https://github.com/kua8/Nectar?tab=security-ov-file#).
+- **Security problem?** Do not open an issue. Report it privately in the [Security tab](https://github.com/RudraSomaiya/gizmo?tab=security-ov-file#).
 
 ## Setting up
 
 You need [Rust](https://rustup.rs/) and [Bun](https://bun.sh/), on Windows.
 
 ```bash
-git clone https://github.com/kua8/Nectar.git
-cd Nectar
+git clone https://github.com/RudraSomaiya/gizmo.git
+cd gizmo
 bun install
 bun run tauri dev
 ```
@@ -24,10 +24,10 @@ Useful checks before you push:
 
 ```bash
 npx tsc --noEmit
-cd src-tauri && cargo test --bin nectar
+cd src-tauri && cargo test --bin gizmo
 ```
 
-To try a release build, run `bun run tauri build --no-bundle`. The exe is `src-tauri/target/release/nectar.exe`.
+To try a release build, run `bun run tauri build --no-bundle`. The exe is `src-tauri/target/release/gizmo.exe`.
 
 ## Pull requests
 
@@ -45,4 +45,4 @@ Translations live in `src/locales/<code>.json`. To add a language, add the file,
 
 ## License
 
-Nectar is licensed under the [GPLv3](LICENSE). By sending a pull request you agree that your contribution is released under the same license. Nectar is a fork of [Bloom](https://github.com/SehajveerSingh2005/bloom) by Sehajveer Singh, and some code is adapted from it.
+Gizmo is licensed under the [GPLv3](LICENSE). By sending a pull request you agree that your contribution is released under the same license. Gizmo is built on [Nectar](https://github.com/kua8/Nectar) by kua8, itself a fork of [Bloom](https://github.com/SehajveerSingh2005/bloom) by Sehajveer Singh, and keeps their code under the same license.

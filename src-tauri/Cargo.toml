@@ -1,8 +1,8 @@
 [package]
 name = "gizmo"
 version = "1.11.0"
-description = ""
-authors = ["kua8"]
+description = "Gizmo: a voice assistant, notch and dock for Windows"
+authors = ["RudraSomaiya"]
 edition = "2021"
 license = "GPL-3.0-only"
 

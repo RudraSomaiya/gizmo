@@ -1,20 +1,20 @@
 # AI agent status
 
-Nectar can show what an AI agent on your computer is doing: a mascot and a status dot on the notch, and a panel when you hover the notch while the agent needs you.
+Gizmo can follow what an AI agent on your computer is doing: it plays a sound when the agent finishes or needs you, and opens a panel in the notch when the agent asks a question you can answer there.
 
-Turn it on in Settings > Notch > AI agents, then restart Nectar. It listens on `127.0.0.1` only, on a random port, with a token that only `nectar.exe` reads from `agent.json` in the settings folder.
+Turn it on in Settings > Notch > AI agents, then restart Gizmo. It listens on `127.0.0.1` only, on a random port, with a token that only `gizmo.exe` reads from `agent.json` in the settings folder.
 
 ## Command line
 
 ```
-nectar.exe agent <working|needs-input|done|error|clear> [--name NAME] [--project PROJECT]
+gizmo.exe agent <working|needs-input|done|error|clear> [--name NAME] [--project PROJECT]
 ```
 
-`done` clears itself after 8 seconds. The command also tells Nectar which window the agent runs in, so the panel's Open button can bring it to the front.
+`done` clears itself after 8 seconds. The command also tells Gizmo which window the agent runs in, so the panel's Open button can bring it to the front.
 
 ## Claude Code
 
-Nothing to set up. With the switch on, Nectar adds its hooks to `~/.claude/settings.json` when it starts, with the path to its own `nectar.exe`, and removes them when you turn the switch off and restart. Your other settings and hooks are not touched; the first time, the original file is saved next to it as `settings.json.nectar-backup`.
+Nothing to set up. With the switch on, Gizmo adds its hooks to `~/.claude/settings.json` when it starts, with the path to its own `gizmo.exe`, and removes them when you turn the switch off and restart. Your other settings and hooks are not touched; the first time, the original file is saved next to it as `settings.json.nectar-backup`.
 
 | Claude Code event | Notch |
 | --- | --- |
@@ -24,7 +24,7 @@ Nothing to set up. With the switch on, Nectar adds its hooks to `~/.claude/setti
 | Claude finishes | done |
 | The session ends | cleared |
 
-Answer a permission question in the notch panel, or ignore it and answer in the terminal. If Nectar is closed or nobody answers within two minutes, Claude asks in the terminal as usual.
+Answer a permission question in the notch panel, or ignore it and answer in the terminal. If Gizmo is closed or nobody answers within two minutes, Claude asks in the terminal as usual.
 
 ## Connect your own agent
 
@@ -32,19 +32,19 @@ Any tool can drive the notch, not only Claude Code. Pick whichever of these fits
 
 ### The easy way: the command
 
-Call `nectar.exe` from a script, a hook or a wrapper. It finds the running Nectar, signs the request and exits.
+Call `gizmo.exe` from a script, a hook or a wrapper. It finds the running Gizmo, signs the request and exits.
 
 ```
-nectar.exe agent working --name "My agent" --project "my-repo"
-nectar.exe agent needs-input --name "My agent"
-nectar.exe agent done --name "My agent"
+gizmo.exe agent working --name "My agent" --project "my-repo"
+gizmo.exe agent needs-input --name "My agent"
+gizmo.exe agent done --name "My agent"
 ```
 
-Exit code is `0` when Nectar got it and `1` when it did not (Nectar closed, or the AI agents switch is off). It is safe to ignore the exit code.
+Exit code is `0` when Gizmo got it and `1` when it did not (Gizmo closed, or the AI agents switch is off). It is safe to ignore the exit code.
 
 ### The direct way: HTTP
 
-Read `agent.json` from `%APPDATA%\com.kua8.nectar\`. It holds the port and the token. Both change every time Nectar starts, so read the file for every run instead of saving the values.
+Read `agent.json` from `%APPDATA%\com.kua8.nectar\`. It holds the port and the token. Both change every time Gizmo starts, so read the file for every run instead of saving the values.
 
 ```json
 { "port": 51234, "token": "..." }
@@ -113,5 +113,5 @@ To ask a multiple choice question instead, add `"questions": [{ "question": "Whi
 - Only programs on the same computer can connect, and only with the token. Treat `agent.json` like a password.
 - The state is per computer, not per agent: the newest update wins. Send `clear` when your agent exits so the notch goes back to normal.
 - `done` clears itself after 8 seconds.
-- The mascot and the sounds follow the same states, so an agent you connect gets them for free: `working` and `tool` show the working cat, `needs_input` the question cat, `done` the happy cat, `error` the worried cat.
+- The sounds follow the same states, so an agent you connect gets them for free: `needs_input`, `done` and `error` each have their own sound (Settings > Notch > AI agents).
 - Settings that control all of this are listed in [SETTINGS.md](../SETTINGS.md) (`nectar-agent-api`, `nectar-agent-sounds`).

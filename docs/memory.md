@@ -1,5 +1,7 @@
 # Memory and CPU footprint
 
+> These measurements were made by kua8 on [Nectar](https://github.com/kua8/Nectar), the notch and dock Gizmo is built on. Gizmo keeps that work; its voice engine runs as a separate process (see the README).
+
 Nectar is an always-on overlay: five windows, a WebView2 process tree and a
 Rust host that polls Windows. That shape makes footprint the feature, not an
 afterthought. This document records what was measured, what was changed and

@@ -2,7 +2,7 @@
 name = "nectar-installer"
 version = "1.11.0"
 description = "Nectar installer"
-authors = ["kua8"]
+authors = ["RudraSomaiya"]
 edition = "2021"
 license = "GPL-3.0-only"
 
