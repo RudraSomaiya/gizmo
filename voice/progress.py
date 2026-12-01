@@ -4,8 +4,11 @@ Once a second, looks for:
 - Explorer copy/move/delete windows ("43% complete" is in their title),
 - installer windows (MSI, Inno Setup, NSIS, most setup programs) with a standard Windows progress
   bar, read with PBM_GETPOS / PBM_GETRANGE (a timeout, so a hung app can't stall us),
-- downloads still being written in your Downloads folder (.crdownload, .part, ...). Browsers don't
-  say how big the file will be, so these show the size so far and the speed, not a percent.
+- archive tools (7-Zip, WinRAR...) extracting or compressing,
+- downloads still being written (.crdownload, .part, ...) in Downloads, the Desktop and whatever
+  folder Chrome / Brave / Edge / Vivaldi save to. Browsers don't say how big the file will be, so
+  these show the size so far and the speed, not a percent. (A download you save somewhere else by
+  hand isn't seen.)
 
 Sends {"kind": "progress", "items": [...]} to the notch while anything runs, and an empty list once
 it is all over. Settings › Gizmo › "Show progress" (nectar-voice-progress) turns it off.
@@ -32,6 +35,8 @@ SMTO_ABORTIFHUNG = 0x0002
 PROGRESS_CLASSES = re.compile(r"msctls_progress32|TNewProgressBar|ProgressBar", re.I)
 PARTIAL = (".crdownload", ".part", ".partial", ".download", ".opdownload", ".!ut")
 EVERY_S = 1.0
+# Gizmo's own downloads (the Whisper model, the offline AI model): engine.py fills this.
+extra = {}
 
 
 def _text(hwnd, fn):
@@ -100,6 +105,14 @@ def _windows():
             items.append({"id": f"copy-{h}", "kind": "copy", "label": "Copying files",
                           "ratio": int(m.group(1)) / 100 if m else None, "detail": title})
         elif title and cls not in ("Shell_TrayWnd", "Progman", "WorkerW"):
+            # 7-Zip, WinRAR and similar: "45% Extracting ...", "Extracting from x.rar"
+            if re.search(r"extract|unpack|compress|archiv|adding|copying|moving", title, re.I):
+                m = re.search(r"(\d{1,3})\s*%", title)
+                ratio = int(m.group(1)) / 100 if m else _bar(h)
+                if m or ratio is not False:
+                    items.append({"id": f"extract-{h}", "kind": "copy", "label": title[:60],
+                                  "ratio": ratio if ratio is not False else None, "detail": "Extracting"})
+                return True
             ratio = _bar(h)
             if ratio is not False and re.search(r"setup|install|update|wizard|uninstall|msidialog", f"{title} {cls}", re.I):
                 items.append({"id": f"install-{h}", "kind": "install", "label": title[:60], "ratio": ratio,
@@ -117,6 +130,36 @@ def _downloads_dir():
             return os.path.expandvars(winreg.QueryValueEx(k, "{374DE290-123F-4565-9164-39C4925E467B}")[0])
     except OSError:
         return os.path.join(os.environ.get("USERPROFILE", ""), "Downloads")
+
+
+def _browser_dirs():
+    """Folders Chrome / Brave / Edge / Vivaldi are set to save downloads into (besides Downloads)."""
+    import json
+    local = os.environ.get("LOCALAPPDATA", "")
+    out = set()
+    for vendor in (r"Google\Chrome", r"BraveSoftware\Brave-Browser", r"Microsoft\Edge", r"Vivaldi"):
+        root = os.path.join(local, vendor, "User Data")
+        try:
+            profiles = [d for d in os.listdir(root) if d == "Default" or d.startswith("Profile ")]
+        except OSError:
+            continue
+        for prof in profiles:
+            try:
+                with open(os.path.join(root, prof, "Preferences"), encoding="utf-8") as f:
+                    d = (json.load(f).get("download") or {}).get("default_directory")
+                if d and os.path.isdir(d):
+                    out.add(os.path.normcase(os.path.abspath(d)))
+            except (OSError, ValueError):
+                continue
+    return out
+
+
+def _folders():
+    found = {os.path.normcase(os.path.abspath(_downloads_dir()))} | _browser_dirs()
+    desktop = os.path.join(os.environ.get("USERPROFILE", ""), "Desktop")
+    if os.path.isdir(desktop):
+        found.add(os.path.normcase(desktop))
+    return sorted(found)
 
 
 def _size(n):
@@ -160,13 +203,16 @@ def _downloads(folder):
 
 def watch():
     from settings import nectar_setting
-    folder, last, active = _downloads_dir(), None, False
+    folders, found_at, last, active = [], 0.0, None, False
     while True:
         try:
+            if time.time() - found_at > 300:  # browsers' download folders, looked up every 5 minutes
+                folders, found_at = _folders(), time.time()
             if nectar_setting("nectar-voice-progress", "true") == "false":
                 items = []
             else:
-                items = _windows() + _downloads(folder)
+                items = _windows() + [i for f in folders for i in _downloads(f)]
+            items += list(extra.values())
             key = repr([(i["id"], round(i["ratio"] or -1, 2), i["detail"]) for i in items])
             if items or active:
                 if key != last:
