@@ -15,6 +15,8 @@ interface EngineStatus {
   local_model: string;
   local_model_ready: boolean;
   pulling: boolean;
+  gpu_libs?: "ready" | "downloading" | "missing";
+  nvidia?: boolean;
 }
 
 const MODES: { id: Mode; icon: typeof Shield; title: string; line: string; pros: string; needs: string }[] = [
@@ -109,6 +111,9 @@ export function SetupWizard({ onClose }: { onClose: () => void }) {
     <div key="engine">
       <h2>How should Gizmo listen and think?</h2>
       <p className="setup-sub">You can change this later in Settings › Gizmo.</p>
+      {status?.nvidia === false && mode !== "online" && (
+        <p className="setup-tip setup-warn">No NVIDIA graphics card found, so speech on this PC would run on the processor and take a few seconds per sentence. All online is faster here.</p>
+      )}
       <div className="setup-modes">
         {MODES.map(({ id, icon: Icon, title, line, pros, needs }) => (
           <motion.button key={id} className={`setup-mode${mode === id ? " active" : ""}`} onClick={() => pickMode(id)} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={SPRING}>
@@ -175,6 +180,12 @@ export function SetupWizard({ onClose }: { onClose: () => void }) {
             {status?.whisper === "ready" ? <Pill ok>Ready</Pill> : status?.whisper === "downloading" ? <Pill busy>Downloading</Pill> : <Pill>Downloads next</Pill>}
           </div>
           <p>Whisper turns your voice into text on this PC (1.6 GB, once). The download shows as a bar in the notch.</p>
+          {status?.nvidia && (
+            <div className="setup-box-head setup-sub-head">
+              <span>GPU support for your NVIDIA card</span>
+              {status.gpu_libs === "ready" ? <Pill ok>Ready</Pill> : status.gpu_libs === "downloading" ? <Pill busy>Downloading</Pill> : <Pill>Downloads next</Pill>}
+            </div>
+          )}
         </section>
       )}
     </div>,

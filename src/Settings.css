@@ -2368,3 +2368,5 @@ input:checked:active + .slider:before { translate: -4px 0; }
   transition-property: background, color, opacity, border-color, scale;
 }
 .settings-content button:not(:disabled):active { scale: 0.96; }
+.setup-tip.setup-warn { background: rgba(251, 191, 36, 0.12); color: #fcd57a; margin: 0 0 10px; }
+.setup-sub-head { font-size: 11.5px; opacity: 0.85; }

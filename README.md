@@ -94,13 +94,13 @@ The dock replaces the taskbar. Icons near the pointer grow and push their neighb
 
 ### Install
 
-1. Download **`Gizmo_1.0.1_x64-setup.exe`** from the [latest release](https://github.com/RudraSomaiya/gizmo/releases/latest).
+1. Download **`Gizmo_1.0.2_x64-setup.exe`** from the [latest release](https://github.com/RudraSomaiya/gizmo/releases/latest).
 2. Run it. The installer isn't code-signed yet, so Windows SmartScreen may warn you: choose **More info › Run anyway**.
 3. Gizmo starts with the setup. Pick a mode, paste a free [Groq key](https://console.groq.com/keys) if the mode needs one, and you're done.
 
 Gizmo needs Windows 10 22H2 or Windows 11, 64-bit. The voice engine comes with the installer, so you don't need Python.
 
-**About the graphics card.** Speech on your PC (the offline and balanced modes) uses an NVIDIA GPU when [CUDA 12](https://developer.nvidia.com/cuda-downloads) and [cuDNN 9](https://developer.nvidia.com/cudnn-downloads) are installed, and transcribes a sentence in well under a second. Without them it runs on the CPU, which works but takes a few seconds, so on a laptop without a graphics card pick **All online**. The speech model (1.6 GB) downloads the first time it's needed, with a progress bar in the notch.
+**About the graphics card.** Speech on your PC (the offline and balanced modes) runs on an NVIDIA graphics card when there is one: Gizmo downloads NVIDIA's GPU library for it (about 400 MB, once) next to the speech model, so you don't need to install CUDA, and a sentence takes well under a second. Without an NVIDIA card speech runs on the processor, which takes a few seconds per sentence, so on such a laptop pick **All online**. The setup tells you which applies. The speech model (1.6 GB) downloads the first time it's needed, with a progress bar in the notch.
 
 ### Build from source
 
