@@ -53,16 +53,21 @@ def load():
     global model
     t = time.perf_counter()
     from faster_whisper import WhisperModel
+    warm = np.zeros(16000, dtype=np.float32)
     try:
         model = WhisperModel(S["whisper_model"], device="cuda", compute_type="float16")
+        # The GPU libraries (cuBLAS, cuDNN) only load on the first real work, so the warm-up is part
+        # of the GPU test: a missing cublas64_12.dll shows up here, not when the model is created.
+        list(model.transcribe(warm, language="en", beam_size=1)[0])
         state["device"] = "cuda"
-    except Exception as e:  # GPU off (Eco mode) or CUDA missing
+    except Exception as e:  # GPU off (Eco mode), no NVIDIA GPU, or its CUDA libraries missing
         log(f"cuda failed ({e}); falling back to cpu int8")
+        state["cuda_error"] = str(e)
+        model = None
         model = WhisperModel(S["whisper_model"], device="cpu", compute_type="int8",
                              cpu_threads=max(2, (os.cpu_count() or 8) // 2))
         state["device"] = "cpu"
-    # Warm up so the first real request doesn't pay for cuDNN initialisation.
-    list(model.transcribe(np.zeros(16000, dtype=np.float32), language="en", beam_size=1)[0])
+        list(model.transcribe(warm, language="en", beam_size=1)[0])
     state["load_s"] = round(time.perf_counter() - t, 2)
     state["ready"] = True
     state["last_use"] = time.time()
@@ -106,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if urlparse(self.path).path == "/health":
-            return self._json(200, {k: state[k] for k in ("ready", "device", "load_s", "error")})
+            return self._json(200, {k: state.get(k) for k in ("ready", "device", "load_s", "error", "cuda_error")})
         self._json(404, {"error": "not found"})
 
     def do_POST(self):
@@ -165,7 +170,9 @@ def idle_watch():
         idle = time.time() - state["last_use"]
         # Loaded on the CPU because the GPU was off? Once it's back, restart while idle: the next
         # request starts a fresh worker, which loads on the GPU.
-        if state["ready"] and state["device"] == "cpu" and time.time() - last_gpu_check > 60:
+        # (Not when the GPU was there but its libraries weren't: that would restart forever.)
+        gpu_was_off = "cublas" not in state.get("cuda_error", "").lower() and "cudnn" not in state.get("cuda_error", "").lower()
+        if state["ready"] and state["device"] == "cpu" and gpu_was_off and time.time() - last_gpu_check > 60:
             last_gpu_check = time.time()
             if gpu_present() and idle > 3 and not model_lock.locked():
                 log("GPU is available again; exiting so the next request loads on the GPU")

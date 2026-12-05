@@ -19,7 +19,7 @@ DEFAULTS = {
     "whisper_model": _DEV_MODEL if not FROZEN and os.path.isdir(_DEV_MODEL)
     else os.path.join(BASE, "data", "models", "faster-whisper-large-v3-turbo"),
     # A folder with CUDA 12 / cuDNN 9 DLLs for the GPU. Optional: without it speech runs on the CPU.
-    "cuda_dir": _DEV_CUDA if not FROZEN else os.path.join(BASE, "data", "cuda"),
+    "cuda_dir": _DEV_CUDA if not FROZEN and os.path.isdir(_DEV_CUDA) else os.path.join(BASE, "data", "cuda"),
     "language": "en",
     "beam_size": 1,
     # Seconds without a request before the speech worker quits and frees ~700 MB RAM
