@@ -94,7 +94,7 @@ The dock replaces the taskbar. Icons near the pointer grow and push their neighb
 
 ### Install
 
-1. Download **`Gizmo_1.0.2_x64-setup.exe`** from the [latest release](https://github.com/RudraSomaiya/gizmo/releases/latest).
+1. Download **`Gizmo_1.0.3_x64-setup.exe`** from the [latest release](https://github.com/RudraSomaiya/gizmo/releases/latest).
 2. Run it. The installer isn't code-signed yet, so Windows SmartScreen may warn you: choose **More info › Run anyway**.
 3. Gizmo starts with the setup. Pick a mode, paste a free [Groq key](https://console.groq.com/keys) if the mode needs one, and you're done.
 
@@ -159,7 +159,8 @@ gizmo/
 - Windows only, and the voice keys are fixed to Right Ctrl and Right Alt for now.
 - A download you save to a folder by hand, outside the ones listed above, doesn't show progress. Browsers don't say how big a download will be, so downloads never show a percent.
 - The offline mode needs Ollama installed separately, and a model with tool calling (Qwen 2.5 or Llama 3.2 work).
-- The installer isn't code-signed yet, and automatic updates aren't switched on: download new versions from the Releases page.
+- The installer isn't code-signed yet, so Windows SmartScreen warns the first time (More info › Run anyway).
+- Automatic updates start with 1.0.3. If you have 1.0.0, 1.0.1 or 1.0.2, install 1.0.3 by hand once; after that Gizmo updates itself.
 
 ## License
 

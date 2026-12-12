@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Gizmo",
-  "version": "1.0.2",
-  "identifier": "com.kua8.nectar",
+  "version": "1.0.3",
+  "identifier": "com.rudrasomaiya.gizmo",
   "build": {
     "beforeDevCommand": "bun run dev",
     "devUrl": "http://localhost:1420",
@@ -90,6 +90,7 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "publisher": "RudraSomaiya",
     "windows": {
       "nsis": {
         "installMode": "both",
@@ -110,7 +111,7 @@
       "endpoints": [
         "https://github.com/RudraSomaiya/gizmo/releases/latest/download/latest.json"
       ],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY2QTJCRjEzRjIxNkI5NkEKUldScXVSYnlFNytpWm0ycmxwTVVUeDdxMjVPdHBzNGJHcm1LT2RFVWVNOC9zd3Y1bHpLM1BwWFIK"
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI0RTBGRkI4MjgzMzJCRTAKUldUZ0t6TW91UC9nSkRzbVVtL2pXL3ZrNWl4TFBuVlRtV2JLbjZYRHpFUFFaN3duVHVadG1SZk0K"
     }
   }
 }
