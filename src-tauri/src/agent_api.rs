@@ -67,7 +67,7 @@ struct Activity {
 }
 
 pub fn data_dir() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join("com.kua8.nectar"))
+    std::env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join(crate::app_id::APP_ID))
 }
 
 fn config_path() -> Option<PathBuf> {
@@ -413,7 +413,7 @@ fn sync_claude_hooks(enable: bool) {
 /// Claude Code hooks too. Off by default, so ordinary dev builds still never touch ~/.claude.
 fn dev_hooks_allowed() -> bool {
     let Some(appdata) = std::env::var_os("APPDATA") else { return false };
-    let path = PathBuf::from(appdata).join("com.kua8.nectar").join("settings.json");
+    let path = PathBuf::from(appdata).join(crate::app_id::APP_ID).join("settings.json");
     std::fs::read_to_string(path)
         .ok()
         .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())

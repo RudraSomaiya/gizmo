@@ -12,9 +12,10 @@ import threading
 import httpx
 
 from common import log
+from settings import APP_DIR
 
 NAME = "Gizmo"
-CFG = os.path.join(os.environ.get("APPDATA", ""), "com.kua8.nectar", "agent.json")
+CFG = os.path.join(APP_DIR, "agent.json")
 _q = queue.Queue()
 _client = httpx.Client(timeout=2)
 

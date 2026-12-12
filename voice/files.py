@@ -13,8 +13,9 @@ import time
 import inject
 import llm
 from common import S, log
+from settings import APP_DIR
 
-LAST_DROP = os.path.join(os.environ.get("APPDATA", ""), "com.kua8.nectar", "last_drop.json")
+LAST_DROP = os.path.join(APP_DIR, "last_drop.json")
 CHUNK_CHARS = 16000          # ~4k tokens: leaves room for the instructions and the answer
 MAX_CHUNKS = 6               # ~25 pages of dense text; longer files get a partial summary
 TEXT_EXT = {".txt", ".md", ".csv", ".json", ".py", ".js", ".ts", ".tsx", ".html", ".css", ".java", ".c", ".cpp",

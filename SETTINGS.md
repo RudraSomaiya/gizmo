@@ -1,6 +1,6 @@
 # Gizmo Settings Reference
 
-All settings are stored in `settings.json` in the app config directory (`%APPDATA%/com.kua8.nectar/`, derived from the Tauri app identifier). The file is a flat JSON object with `nectar-` prefixed keys. Gizmo watches this file for external changes and applies them in real-time.
+All settings are stored in `settings.json` in the app config directory (`%APPDATA%/com.rudrasomaiya.gizmo/`, derived from the Tauri app identifier). The file is a flat JSON object with `nectar-` prefixed keys. Gizmo watches this file for external changes and applies them in real-time.
 
 ## Quick Start
 
@@ -265,15 +265,15 @@ UI re-renders with new values
 
 ```powershell
 # PowerShell: switch dock to smart mode
-$json = Get-Content "$env:APPDATA\com.kua8.nectar\settings.json" | ConvertFrom-Json
+$json = Get-Content "$env:APPDATA\com.rudrasomaiya.gizmo\settings.json" | ConvertFrom-Json
 $json.'nectar-dock-mode' = 'smart'
-$json | ConvertTo-Json | Set-Content "$env:APPDATA\com.kua8.nectar\settings.json"
+$json | ConvertTo-Json | Set-Content "$env:APPDATA\com.rudrasomaiya.gizmo\settings.json"
 ```
 
 ```python
 # Python: disable dock
 import json, os
-path = os.path.join(os.environ['APPDATA'], 'com.kua8.nectar', 'settings.json')
+path = os.path.join(os.environ['APPDATA'], 'com.rudrasomaiya.gizmo', 'settings.json')
 with open(path) as f: settings = json.load(f)
 settings['nectar-dock-enabled'] = 'false'
 with open(path, 'w') as f: json.dump(settings, f)

@@ -67,7 +67,16 @@ def load_settings():
     return s
 
 
-NECTAR_SETTINGS = os.path.join(os.environ.get("APPDATA", ""), "com.kua8.nectar", "settings.json")
+def _app_dir():
+    """Gizmo's data folder. It was renamed in 1.0.3; Gizmo copies the old one over on first start."""
+    base = os.environ.get("APPDATA", "")
+    new = os.path.join(base, "com.rudrasomaiya.gizmo")
+    old = os.path.join(base, "com.kua8.nectar")
+    return new if os.path.isdir(new) or not os.path.isdir(old) else old
+
+
+APP_DIR = _app_dir()
+NECTAR_SETTINGS = os.path.join(APP_DIR, "settings.json")
 _nectar_cache = {"mtime": None, "data": {}}
 
 

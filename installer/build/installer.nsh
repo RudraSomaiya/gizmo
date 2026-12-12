@@ -1,35 +1,15 @@
-; Custom NSIS behavior for the Nectar installer, wired in via Tauri's own
-; `bundle.windows.nsis.installerHooks` config (tauri.conf.json) — NOT
-; electron-builder, which turned out to be architecturally unable to wrap a
-; native (non-Electron) executable correctly. Tauri's bundler builds the
-; real installer around the actual compiled nectar.exe; this file only adds
-; extra window styling on top of that, it doesn't replace any of Tauri's own
-; install/uninstall logic.
+; Gizmo's additions to Tauri's NSIS installer, wired in through
+; `bundle.windows.nsis.installerHooks` in tauri.conf.json. Tauri's own template
+; still does the real install and uninstall; this file adds:
 ;
-; Goal: a dark, app-themed installer window instead of the stock light MUI2
-; wizard — dark background matching the app/website (#0b0d13), and a
-; borderless window with small square "traffic light" close/minimize
-; controls in the top-left (mac position) instead of native title-bar
-; buttons. The header/sidebar bitmaps and icons are set separately via
-; tauri.conf.json's own headerImage/sidebarImage/installerIcon fields —
-; nothing about those needs scripting here.
-;
-; Verification status: this exact file has been compiled clean (zero
-; warnings) with the real makensis.exe (fetched by electron-builder's NSIS
-; cache, version 3.0.4.1) against a minimal reproduction of Tauri's actual
-; upstream installer.nsi structure — same include point (before any
-; MUI_ICON/MUI_PAGE_* setup), same absence of pre-existing MUI_BGCOLOR/
-; WS_CHILD definitions, confirmed by fetching Tauri's real template from
-; github.com/tauri-apps/tauri and testing against it directly, not guessed.
-; What is NOT verified: an actual `tauri build` run producing a real
-; installer with the real nectar.exe (no cargo/rustc in this environment),
-; or how the buttons actually look/behave on screen — expect to check sizes/
-; positions once you can run a real build.
+; - a dark installer window with small mac-style window buttons,
+; - an upgrade path from 1.0.0-1.0.2, whose uninstaller entry pointed at gizmo.exe,
+; - stopping Gizmo and its voice engine properly before files are replaced or removed,
+; - removing the voice data and the logon task on uninstall.
 
-; WinMessages.nsh (already included by Tauri's template) does not define
-; these — confirmed against the real compiler, "unknown variable/constant"
-; — so they're spelled out as raw Win32 style bits instead of assuming a
-; header provides them.
+!include LogicLib.nsh
+
+; WinMessages.nsh (already included by Tauri's template) doesn't define these.
 !define WS_CHILD_VAL   0x40000000
 !define WS_VISIBLE_VAL 0x10000000
 !define BS_FLAT_VAL    0x00008000
@@ -39,82 +19,76 @@
 !define SW_MINIMIZE_VAL 6
 !define SWP_FLAGS       0x0027 ; SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED
 
-!define NECTAR_BG       "0B0D13" ; matches the app/website dark background
-!define NECTAR_TEXT     "FFFFFF"
-!define NECTAR_CLOSE    "FF5F57"
-!define NECTAR_MINIMIZE "FEBC2E"
-!define NECTAR_DECOR    "28C840"
+!define GIZMO_BG       "0B0D13"
+!define GIZMO_TEXT     "FFFFFF"
+!define GIZMO_CLOSE    "FF5F57"
+!define GIZMO_MINIMIZE "FEBC2E"
+!define GIZMO_DECOR    "28C840"
 
-!define MUI_BGCOLOR   ${NECTAR_BG}
-!define MUI_TEXTCOLOR ${NECTAR_TEXT}
+!define MUI_BGCOLOR   ${GIZMO_BG}
+!define MUI_TEXTCOLOR ${GIZMO_TEXT}
 
-; MUI2's mechanism for wiring a callback into the real .onGUIInit — this
-; needs to be set before `!insertmacro MUI_LANGUAGE` runs (near the end of
-; Tauri's template), which it is, since installerHooks is !include'd very
-; early (before any MUI_PAGE_* macro is inserted).
-!define MUI_CUSTOMFUNCTION_GUIINIT NectarGuiInit
+; Runs once when the installer window is created, before any page shows.
+!define MUI_CUSTOMFUNCTION_GUIINIT GizmoGuiInit
 
-; Runs once, when the main installer window is first created — before any
-; wizard page is shown. Controls created here as children of $HWNDPARENT (the
-; persistent outer frame) stay visible across every page, since MUI2 swaps
-; only the inner page content, not the outer window itself.
-Function NectarGuiInit
+Function GizmoGuiInit
+  ; Versions 1.0.0-1.0.2 registered "gizmo.exe --uninstall" as the uninstaller. Tauri's
+  ; "uninstall before installing" step can't use that, so drop it: the page is then
+  ; skipped and this install writes a proper uninstaller over the old files.
+  ReadRegStr $0 SHCTX "Software\Microsoft\Windows\CurrentVersion\Uninstall\Gizmo" "UninstallString"
+  StrCpy $1 $0 "" -11
+  ${If} $1 == "--uninstall"
+    DeleteRegValue SHCTX "Software\Microsoft\Windows\CurrentVersion\Uninstall\Gizmo" "UninstallString"
+  ${EndIf}
+
   System::Call 'user32::GetWindowLongW(i $HWNDPARENT, i ${GWL_STYLE_VAL}) i .r0'
   IntOp $0 $0 & ~${WS_SYSMENU_VAL}
   System::Call 'user32::SetWindowLongW(i $HWNDPARENT, i ${GWL_STYLE_VAL}, i r0)'
   System::Call 'user32::SetWindowPos(i $HWNDPARENT, i 0, i 0, i 0, i 0, i 0, i ${SWP_FLAGS})'
 
-  SetCtlColors $HWNDPARENT "${NECTAR_TEXT}" "${NECTAR_BG}"
+  SetCtlColors $HWNDPARENT "${GIZMO_TEXT}" "${GIZMO_BG}"
 
-  ; Three 14x14 squares in the mac position (top-left), 8px apart, 12px
-  ; inset from the corner. Square rather than round — clipping a native
-  ; button to a circle needs SetWindowRgn, one more layer of System.dll
-  ; marshaling on top of everything else here; squares in the right
-  ; position/colors get most of the way there without adding that risk.
+  ; Three 14x14 squares in the top-left, 8px apart, 12px from the corner.
   nsDialogs::CreateControl "BUTTON" ${WS_CHILD_VAL}|${WS_VISIBLE_VAL}|${BS_FLAT_VAL} 0 12 12 14 14 ""
   Pop $R0
-  SetCtlColors $R0 "${NECTAR_CLOSE}" "${NECTAR_CLOSE}"
-  GetFunctionAddress $R1 NectarCloseClick
+  SetCtlColors $R0 "${GIZMO_CLOSE}" "${GIZMO_CLOSE}"
+  GetFunctionAddress $R1 GizmoCloseClick
   nsDialogs::OnClick $R0 $R1
 
   nsDialogs::CreateControl "BUTTON" ${WS_CHILD_VAL}|${WS_VISIBLE_VAL}|${BS_FLAT_VAL} 0 34 12 14 14 ""
   Pop $R2
-  SetCtlColors $R2 "${NECTAR_MINIMIZE}" "${NECTAR_MINIMIZE}"
-  GetFunctionAddress $R3 NectarMinimizeClick
+  SetCtlColors $R2 "${GIZMO_MINIMIZE}" "${GIZMO_MINIMIZE}"
+  GetFunctionAddress $R3 GizmoMinimizeClick
   nsDialogs::OnClick $R2 $R3
 
-  ; Decorative third dot only — a fixed-size wizard has no real
-  ; restore/maximize state to wire this up to.
+  ; Decorative only: a fixed-size wizard has nothing to maximize.
   nsDialogs::CreateControl "BUTTON" ${WS_CHILD_VAL}|${WS_VISIBLE_VAL}|${BS_FLAT_VAL} 0 56 12 14 14 ""
   Pop $R4
-  SetCtlColors $R4 "${NECTAR_DECOR}" "${NECTAR_DECOR}"
+  SetCtlColors $R4 "${GIZMO_DECOR}" "${GIZMO_DECOR}"
   EnableWindow $R4 0
 FunctionEnd
 
-Function NectarCloseClick
+Function GizmoCloseClick
   Quit
 FunctionEnd
 
-Function NectarMinimizeClick
+Function GizmoMinimizeClick
   System::Call 'user32::ShowWindow(i $HWNDPARENT, i ${SW_MINIMIZE_VAL})'
 FunctionEnd
 
+; The voice engine (GizmoVoice.exe and its speech worker) runs from $INSTDIR\voice and
+; keeps its files locked. Stop only the copies running from this install folder.
+!macro GizmoStopVoice
+  nsExec::Exec `powershell -NoProfile -NonInteractive -Command "Get-Process GizmoVoice,GizmoSpeech -ErrorAction SilentlyContinue | Where-Object { $$_.Path -like '$INSTDIR\*' } | Stop-Process -Force"`
+  Pop $0
+!macroend
+
 !macro NSIS_HOOK_PREINSTALL
-  ${GetSize} "$INSTDIR" "/M=uninstall.exe /S=0K /G=0" $0 $1 $2
-  ${If} $0 > 1024
-    CopyFiles /SILENT "$INSTDIR\uninstall.exe" "$TEMP\nectar-uninstall.keep"
-  ${EndIf}
+  !insertmacro GizmoStopVoice
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
-  ${If} ${FileExists} "$TEMP\nectar-uninstall.keep"
-    CopyFiles /SILENT "$TEMP\nectar-uninstall.keep" "$INSTDIR\uninstall.exe"
-    Delete "$TEMP\nectar-uninstall.keep"
-    WriteRegStr SHCTX "${UNINSTKEY}" "UninstallString" "$\"$INSTDIR\uninstall.exe$\" --uninstall"
-  ${Else}
-    Delete "$INSTDIR\uninstall.exe"
-    WriteRegStr SHCTX "${UNINSTKEY}" "UninstallString" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" --uninstall"
-  ${EndIf}
+  ; Lets Gizmo's updater know whether this is a per-user or all-users install.
   FileOpen $0 "$INSTDIR\.install-scope" w
   ${If} $MultiUser.InstallMode == "AllUsers"
     FileWrite $0 "all-users"
@@ -124,9 +98,28 @@ FunctionEnd
   FileClose $0
 !macroend
 
-;
-; The uninstaller's window isn't styled to match — MUI2's equivalent hook
-; for the uninstaller's GUI init isn't something this environment could
-; confirm works the same way without another real compile test, and getting
-; it wrong risks the uninstaller specifically, which matters more than a
-; cosmetic mismatch there.
+!macro NSIS_HOOK_PREUNINSTALL
+  ; Ask Gizmo to close itself, so it gives the Windows taskbar back. A forced stop
+  ; (what the uninstaller does next if Gizmo is still running) would leave it hidden.
+  ${If} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+    nsExec::Exec `"$INSTDIR\${MAINBINARYNAME}.exe" --quit`
+    Pop $0
+  ${EndIf}
+  !insertmacro GizmoStopVoice
+!macroend
+
+!macro NSIS_HOOK_POSTUNINSTALL
+  ${If} $UpdateMode <> 1
+    nsExec::Exec `schtasks /delete /tn "Gizmo" /f`
+    Pop $0
+    Delete "$INSTDIR\.install-scope"
+    RMDir /r "$INSTDIR\voice"
+    RMDir "$INSTDIR"
+    ; "Delete the application data" also removes the speech model, the GPU library
+    ; and the voice settings (about 2 GB).
+    ${If} $DeleteAppDataCheckboxState = 1
+      SetShellVarContext current
+      RMDir /r "$LOCALAPPDATA\GizmoVoice"
+    ${EndIf}
+  ${EndIf}
+!macroend

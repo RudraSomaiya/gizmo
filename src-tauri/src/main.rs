@@ -12,6 +12,7 @@ mod monitors;
 mod updater;
 mod uninstall_registry;
 mod native_uninstall;
+mod app_id;
 mod diagnostics;
 mod taskbar_pins;
 mod tray_icons;
@@ -64,6 +65,12 @@ fn main() {
         native_uninstall::run();
         return;
     }
+    if native_uninstall::quit_requested() {
+        native_uninstall::quit_running();
+        return;
+    }
+
+    app_id::migrate();
 
     diagnostics::init();
 
@@ -370,6 +377,21 @@ fn main() {
                 std::thread::spawn(move || startup::migrate(&ah));
             }
             startup::mark("setup finished");
+
+            // The uninstaller runs `gizmo.exe --quit`: close properly so the taskbar comes back.
+            {
+                let app_handle = app.handle().clone();
+                std::thread::spawn(move || unsafe {
+                    use windows::Win32::System::Threading::{CreateEventW, WaitForSingleObject, INFINITE};
+                    use windows::Win32::Foundation::WAIT_OBJECT_0;
+                    let name = crate::uninstall_registry::wide(crate::native_uninstall::QUIT_EVENT);
+                    let Ok(h) = CreateEventW(None, false, false, windows::core::PCWSTR(name.as_ptr())) else { return };
+                    if WaitForSingleObject(h, INFINITE) == WAIT_OBJECT_0 {
+                        crate::diagnostics::log("quit requested by the uninstaller");
+                        crate::commands::restore_taskbar_and_exit(&app_handle);
+                    }
+                });
+            }
 
             // Listen for second-instance signal to open settings
             if let Some(&h_event) = SINGLE_INSTANCE_EVENT_HANDLE.get() {

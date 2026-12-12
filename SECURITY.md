@@ -25,7 +25,7 @@ Gizmo runs on your machine, hides the Windows taskbar, installs and updates itse
 - The installer, uninstaller and the auto-updater, including how updates are signed and checked.
 - Anything that lets a web page, calendar entry, file or dropped text run code or read files it should not.
 - Calendar passwords and links, which are stored in Windows Credential Manager, and anything that leaks them into `settings.json`, logs or diagnostics.
-- Settings import and export, and the files Gizmo writes in `%APPDATA%\com.kua8.nectar`.
+- Settings import and export, and the files Gizmo writes in `%APPDATA%\com.rudrasomaiya.gizmo`.
 - Privilege problems with the all-users install.
 
 Bugs that need an attacker who already has full control of your account, or issues in Windows itself, are out of scope.

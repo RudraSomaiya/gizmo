@@ -44,7 +44,7 @@ Exit code is `0` when Gizmo got it and `1` when it did not (Gizmo closed, or the
 
 ### The direct way: HTTP
 
-Read `agent.json` from `%APPDATA%\com.kua8.nectar\`. It holds the port and the token. Both change every time Gizmo starts, so read the file for every run instead of saving the values.
+Read `agent.json` from `%APPDATA%\com.rudrasomaiya.gizmo\`. It holds the port and the token. Both change every time Gizmo starts, so read the file for every run instead of saving the values.
 
 ```json
 { "port": 51234, "token": "..." }
@@ -65,7 +65,7 @@ A good request returns `204`. A wrong token returns `401`, an unknown state or b
 PowerShell:
 
 ```powershell
-$cfg = Get-Content "$env:APPDATA\com.kua8.nectar\agent.json" | ConvertFrom-Json
+$cfg = Get-Content "$env:APPDATA\com.rudrasomaiya.gizmo\agent.json" | ConvertFrom-Json
 Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:$($cfg.port)/activity" `
   -Headers @{ Authorization = "Bearer $($cfg.token)" } -ContentType "application/json" `
   -Body '{"state":"working","name":"My agent","project":"my-repo"}'
@@ -75,7 +75,7 @@ Python:
 
 ```python
 import json, os, urllib.request
-cfg = json.load(open(os.path.join(os.environ["APPDATA"], "com.kua8.nectar", "agent.json")))
+cfg = json.load(open(os.path.join(os.environ["APPDATA"], "com.rudrasomaiya.gizmo", "agent.json")))
 req = urllib.request.Request(
     f"http://127.0.0.1:{cfg['port']}/activity",
     data=json.dumps({"state": "done", "name": "My agent"}).encode(),
@@ -88,7 +88,7 @@ Node:
 
 ```js
 const fs = require("fs"), path = require("path");
-const cfg = JSON.parse(fs.readFileSync(path.join(process.env.APPDATA, "com.kua8.nectar", "agent.json")));
+const cfg = JSON.parse(fs.readFileSync(path.join(process.env.APPDATA, "com.rudrasomaiya.gizmo", "agent.json")));
 fetch(`http://127.0.0.1:${cfg.port}/activity`, {
   method: "POST",
   headers: { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" },

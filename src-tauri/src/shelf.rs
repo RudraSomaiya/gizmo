@@ -305,7 +305,7 @@ unsafe fn inject(hwnd: HWND, app: &AppHandle, label: &str, dock: bool, out: &mut
 /// Nectar Voice reads this to answer "summarize the file I dropped" (voice/files.py).
 fn remember_drop(paths: &[String]) {
     let Some(appdata) = std::env::var_os("APPDATA") else { return };
-    let path = std::path::PathBuf::from(appdata).join("com.kua8.nectar").join("last_drop.json");
+    let path = std::path::PathBuf::from(appdata).join(crate::app_id::APP_ID).join("last_drop.json");
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())

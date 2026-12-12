@@ -10,7 +10,9 @@ use windows::Win32::System::Threading::{
     PROCESS_CREATION_FLAGS,
 };
 
-const TASK_NAME: &str = "Nectar";
+const TASK_NAME: &str = "Gizmo";
+/// Name of the logon task before 1.0.3.
+const OLD_TASK_NAME: &str = "Nectar";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const BOOST_LIMIT: Duration = Duration::from_secs(20);
 
@@ -63,9 +65,9 @@ fn is_build_output() -> bool {
     cfg!(debug_assertions) || std::env::current_exe().is_ok_and(|p| p.components().any(|c| c.as_os_str() == "target"))
 }
 
-fn task_command() -> Option<String> {
+fn task_command(name: &str) -> Option<String> {
     let out = Command::new("schtasks")
-        .args(["/query", "/tn", TASK_NAME, "/xml"])
+        .args(["/query", "/tn", name, "/xml"])
         .creation_flags(CREATE_NO_WINDOW)
         .output()
         .ok()?;
@@ -104,7 +106,7 @@ fn create_task() -> bool {
     for unit in xml.encode_utf16() {
         bytes.extend_from_slice(&unit.to_le_bytes());
     }
-    let path = std::env::temp_dir().join("nectar-logon-task.xml");
+    let path = std::env::temp_dir().join("gizmo-logon-task.xml");
     if std::fs::write(&path, bytes).is_err() {
         return false;
     }
@@ -145,9 +147,16 @@ pub fn migrate(app: &AppHandle) {
     if is_build_output() {
         return;
     }
-    if let (Some(command), Ok(exe)) = (task_command(), std::env::current_exe()) {
+    // Rename the old "Nectar" logon task, but only if it starts this Gizmo.
+    if let (Some(command), Ok(exe)) = (task_command(OLD_TASK_NAME), std::env::current_exe()) {
+        if command.eq_ignore_ascii_case(&exe.to_string_lossy()) && create_task() {
+            schtasks(&["/delete", "/tn", OLD_TASK_NAME, "/f"]);
+            crate::diagnostics::log("startup: renamed the logon task to Gizmo");
+        }
+    }
+    if let (Some(command), Ok(exe)) = (task_command(TASK_NAME), std::env::current_exe()) {
         if !command.eq_ignore_ascii_case(&exe.to_string_lossy()) && create_task() {
-            crate::diagnostics::log("startup: pointed the logon task at this Nectar");
+            crate::diagnostics::log("startup: pointed the logon task at this Gizmo");
         }
         return;
     }

@@ -2678,7 +2678,7 @@ pub async fn quit_nectar(handle: AppHandle) {
 fn registered_uninstaller() -> Option<std::path::PathBuf> {
     use std::os::windows::process::CommandExt;
     for root in ["HKCU", "HKLM"] {
-        let key = format!(r"{}\Software\Microsoft\Windows\CurrentVersion\Uninstall\Nectar", root);
+        let key = format!(r"{}\{}", root, crate::uninstall_registry::UNINSTALL_SUBKEY);
         let Ok(out) = std::process::Command::new("reg")
             .args(["query", &key, "/v", "UninstallString"])
             .creation_flags(0x0800_0000)
@@ -2692,29 +2692,28 @@ fn registered_uninstaller() -> Option<std::path::PathBuf> {
             value.split(" --").next().unwrap_or("")
         };
         let path = std::path::PathBuf::from(exe);
-        if !exe.is_empty() && path.exists() { return Some(path); }
+        if !exe.is_empty() && path.exists() && crate::native_uninstall::is_real_uninstaller(&path) { return Some(path); }
     }
     None
 }
 
 #[tauri::command]
 pub async fn uninstall_nectar(handle: AppHandle) -> Result<(), String> {
-    crate::uninstall_registry::heal_uninstall_registration();
-
-    let mut uninstaller = std::env::current_exe()
+    let local = std::env::current_exe()
         .map_err(|e| e.to_string())?
         .parent()
         .ok_or_else(|| "Could not resolve install directory".to_string())?
         .join("uninstall.exe");
 
-    if !uninstaller.exists() {
-        uninstaller = registered_uninstaller().ok_or_else(|| {
-            "This copy of Nectar isn't an installed one (it's a portable or development build), so there's nothing to uninstall. Run it from its install folder, or use Windows Settings > Apps.".to_string()
-        })?;
-    }
+    let uninstaller = if local.exists() && crate::native_uninstall::is_real_uninstaller(&local) {
+        local
+    } else {
+        registered_uninstaller().ok_or_else(|| {
+            "This copy of Gizmo isn't an installed one (it's a portable or development build), so there's nothing to uninstall. Use Windows Settings > Apps.".to_string()
+        })?
+    };
 
     std::process::Command::new(&uninstaller)
-        .arg("--uninstall")
         .current_dir(std::env::temp_dir())
         .spawn()
         .map_err(|e| format!("Couldn't launch {}: {}", uninstaller.display(), e))?;
