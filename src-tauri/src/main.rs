@@ -13,6 +13,7 @@ mod updater;
 mod uninstall_registry;
 mod native_uninstall;
 mod app_id;
+mod modes;
 mod diagnostics;
 mod taskbar_pins;
 mod tray_icons;
@@ -177,6 +178,13 @@ fn main() {
             set_dock_dragging,
             get_active_windows,
             startup::get_autostart,
+            modes::get_modes,
+            modes::save_modes,
+            modes::get_active_mode,
+            modes::start_mode,
+            modes::end_mode,
+            modes::get_dnd,
+            modes::set_dnd,
             startup::set_autostart,
             get_app_icon,
             get_installed_apps,
@@ -283,6 +291,7 @@ fn main() {
         .setup(|app| {
             startup::mark("setup started");
             gizmo_setup::start_voice(app.handle());
+            modes::init(app.handle());
             hotkeys::start(app.handle().clone());
             init_taskbar_marker(app.handle());
             // Crash-recovery: if a previous session was force-killed while the native

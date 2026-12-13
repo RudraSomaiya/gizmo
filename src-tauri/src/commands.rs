@@ -702,7 +702,7 @@ fn open_with_explorer(target: &str) {
 }
 
 /// Opens a path, shortcut or shell app id through the shell.
-fn launch_path(path: &str, args: Option<&str>) {
+pub(crate) fn launch_path(path: &str, args: Option<&str>) {
     unsafe {
         use windows::Win32::UI::Shell::ShellExecuteW;
         use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;

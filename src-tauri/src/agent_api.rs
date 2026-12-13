@@ -181,8 +181,10 @@ fn handle(mut stream: TcpStream, app: &AppHandle, token: &str) {
     // Answering a waiting question from outside the notch (by voice): what's waiting, and the reply.
     let pending_q = matches!(request, "POST /pending HTTP/1.1" | "POST /pending HTTP/1.0");
     let answer_q = matches!(request, "POST /answer HTTP/1.1" | "POST /answer HTTP/1.0");
+    // Starting and ending modes by voice.
+    let mode_q = matches!(request, "POST /mode HTTP/1.1" | "POST /mode HTTP/1.0");
     let ask = match request {
-        _ if voice || pending_q || answer_q => false,
+        _ if voice || pending_q || answer_q || mode_q => false,
         "POST /activity HTTP/1.1" | "POST /activity HTTP/1.0" => false,
         "POST /ask HTTP/1.1" | "POST /ask HTTP/1.0" => true,
         _ => return reply(&mut stream, "404 Not Found"),
@@ -221,6 +223,14 @@ fn handle(mut stream: TcpStream, app: &AppHandle, token: &str) {
         }
         let _ = app.emit("voice-event", event);
         return reply(&mut stream, "204 No Content");
+    }
+
+    if mode_q {
+        let Ok(event) = serde_json::from_slice::<serde_json::Value>(&body) else {
+            return reply(&mut stream, "400 Bad Request");
+        };
+        let out = crate::modes::api(app, &event);
+        return reply_json(&mut stream, &out.to_string());
     }
 
     if pending_q {
