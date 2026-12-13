@@ -3497,3 +3497,32 @@ img {
   background: linear-gradient(90deg, transparent, #93c5fd, transparent);
   animation: progress-sweep 1.3s ease-in-out infinite;
 }
+
+/* Running mode (Settings > Modes): its icon beside the time. Uses the notch text colour. */
+.mode-badge {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    flex: none;
+}
+.mode-badge:hover { background: rgba(255, 255, 255, 0.1); }
+.mode-badge.arming { background: rgba(255, 69, 58, 0.22); color: #ff6b62; }
+.mode-badge-glyph { display: grid; place-items: center; }
+
+/* A mode that ends by itself: same bubble, on the left of the notch, growing leftwards. */
+.timer-bubble.mode-bubble {
+  left: auto;
+  right: calc(100% + 10px);
+  flex-direction: row-reverse;
+  padding-right: 0;
+}
+.timer-bubble.mode-bubble.open { padding-right: 0; padding-left: 6px; }
+.timer-bubble.mode-bubble .timer-ring-fill { stroke: var(--nectar-accent, #a78bfa); }
+.mode-ring-icon { display: grid; place-items: center; }

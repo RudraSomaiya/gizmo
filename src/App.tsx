@@ -72,6 +72,9 @@ import {
 } from "lucide-react";
 import { LyricsPanel, LyricTicker, ProgressRow } from "./components/MusicLyrics";
 import { setVisibleInterval } from "./hooks/visibleInterval";
+import { ModeBadge } from "./components/ModeBadge";
+import { ModeBubble } from "./components/ModeBubble";
+import type { ActiveMode } from "./modeIcons";
 
 // One spring for the notch's width, height and corners, so the shape moves together. Slightly
 // under-damped: it overshoots a hair and settles, a soft bounce rather than a wobble.
@@ -553,6 +556,8 @@ function App() {
     return raw;
   });
   const [dndActive, setDndActive] = useState(false);
+  // Keep the Control Center's Do Not Disturb button in step with Windows.
+  useEffect(() => { if (isHovered && isNotchWindow) invoke<boolean>("get_dnd").then(setDndActive).catch(() => {}); }, [isHovered, isNotchWindow]);
   const [dockEnabled, setDockEnabled] = useState(() => localStorage.getItem("nectar-dock-enabled") !== "false");
   const [isNotchHovered, setIsNotchHovered] = useState(false);
   const [agentActivity, setAgentActivity] = useState<AgentActivity | null>(null);
@@ -564,6 +569,17 @@ function App() {
   const [progressItems, setProgressItems] = useState<ProgressItem[]>([]);
   const [progressDone, setProgressDone] = useState(false);
   const progressActive = isNotchWindow && (progressItems.length > 0 || progressDone);
+  // The running mode (Settings > Modes), shown as an icon beside the time.
+  const [activeMode, setActiveMode] = useState<ActiveMode | null>(null);
+  useEffect(() => {
+    if (!isNotchWindow) return;
+    invoke<ActiveMode | null>("get_active_mode").then(setActiveMode).catch(() => {});
+    const un = listen<ActiveMode | null>("mode-changed", (e) => setActiveMode(e.payload));
+    return () => { un.then((f) => f()); };
+  }, [isNotchWindow]);
+  // A mode that ends by itself shows a countdown bubble with its icon, instead of the icon by the time.
+  const modeBubble = activeMode?.endsAt ? (activeMode as ActiveMode & { endsAt: number }) : null;
+  const modeBadge = activeMode && !modeBubble ? activeMode : null;
   // A timer or stopwatch bubble is showing (set further down, where the timer lives).
   const [timerBubbleUp, setTimerBubbleUp] = useState(false);
   // Claude plan usage, pushed by voice/claude_usage.py every few minutes.
@@ -630,9 +646,13 @@ function App() {
     const updateRect = () => {
       if (nectarRef.current && isNotchWindow) {
         const shell = nectarRef.current.getBoundingClientRect();
-        // The timer bubble sits beside the notch and must be clickable too.
-        const bubble = document.querySelector('.timer-bubble')?.getBoundingClientRect();
-        const rect = bubble ? new DOMRect(Math.min(shell.left, bubble.left), shell.top, Math.max(shell.right, bubble.right + 8) - Math.min(shell.left, bubble.left), Math.max(shell.bottom, bubble.bottom) - shell.top) : shell;
+        // The timer and mode bubbles sit beside the notch and must be clickable too.
+        let rect = shell;
+        document.querySelectorAll('.timer-bubble').forEach((el) => {
+          const b = el.getBoundingClientRect();
+          const l = Math.min(rect.left, b.left - 8), r = Math.max(rect.right, b.right + 8);
+          rect = new DOMRect(l, rect.top, r - l, Math.max(rect.bottom, b.bottom) - rect.top);
+        });
         const card = tourActive ? document.querySelector('.tour-bar')?.getBoundingClientRect() : undefined;
         const left = card ? Math.min(rect.left, card.left) : rect.left;
         const right = card ? Math.max(rect.right, card.right) : rect.right;
@@ -2154,7 +2174,7 @@ function App() {
     if (isMusicMode && isHovered) return mediaLayout === 'compact' ? 300 : 340;
     if ((showPowerPulse || showLowBatteryPulse || showUpdatePulse) && !isHovered) return 200;
 
-    let w = 140 + dualClockExtra + (progressActive && !isMusicMode ? 74 : 0);
+    let w = 140 + dualClockExtra + (progressActive && !isMusicMode ? 74 : 0) + (modeBadge && !progressActive && !isMusicMode && !isHovered ? 30 : 0);
     if (isMusicMode) {
       if (settingsVisualizerEnabled && isPlaying) w += 30;
       if (settingsAlbumArtEnabled) w += 30;
@@ -2580,6 +2600,8 @@ function App() {
                             <div className="side-content left">
                               {progressActive && !isMusicMode && !isHovered ? (
                                 <ProgressIcon item={progressItems[0]} done={progressDone && !progressItems.length} />
+                              ) : modeBadge && !isMusicMode && !(isHovered && statusWidgets.left.length > 0) ? (
+                                <ModeBadge key={modeBadge.id} mode={modeBadge} />
                               ) : updateAvailable && showUpdateIndicator ? (
                                 <AnimatePresence>
                                   <motion.div
@@ -2864,7 +2886,7 @@ function App() {
                         className={`cc-circular-btn ${dndActive ? 'active' : ''}`}
                         style={ccStyle("buttons", "dnd")}
                         {...tip(t("cc.dnd"))}
-                        onClick={(e) => { e.stopPropagation(); setDndActive(prev => !prev); }}
+                        onClick={(e) => { e.stopPropagation(); const next = !dndActive; setDndActive(next); invoke("set_dnd", { on: next }).catch(() => {}); }}
                       >
                         <MoonIcon />
                       </button>
@@ -3151,6 +3173,9 @@ function App() {
               onReset={stopwatch.reset}
             />
           ) : null)}
+        </AnimatePresence>
+        <AnimatePresence>
+          {isNotchWindow && modeBubble && <ModeBubble key={`mode-${modeBubble.id}`} mode={modeBubble} hidden={isHidden} />}
         </AnimatePresence>
         </div>
     </div>
