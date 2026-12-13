@@ -7,6 +7,7 @@ import time
 
 import inject
 import llm
+import modes
 import notch
 import rules
 import textops
@@ -27,6 +28,7 @@ CATEGORY_WORDS = {
               r"log ?out|wi-?fi|bluetooth|batter|cpu|ram\b|memory|disk|setting|stats|mic\b|microphone|headset|"
               r"earphone)",
     "timers": r"\b(timer|remind|alarm|stopwatch|minute|second|hour|cancel)",
+    "modes": r"\b(mode|routine)",
     "web": r"\b(search|google|youtube|video|website|site|url|browser|brave|chrome|look up|wikipedia|amazon|"
            r"github|maps|reddit|tab)",
     "writing": r"\b(write|draft|compose|email|mail|message|reply|letter|essay|paragraph|note|caption|tweet|post)",
@@ -69,6 +71,8 @@ def _now():
 
 def _categories(text):
     cats = {c for c, rx in CATEGORY_WORDS.items() if re.search(rx, text, re.I)}
+    if modes.mentioned(text):
+        cats.add("modes")
     return cats or None  # None = all tools
 
 
@@ -156,7 +160,15 @@ def handle_command(text, window):
             notch.error(reply)
             return reply
 
-    # 2. Instant rules. "Click the first video" on YouTube goes straight to the video list.
+    # 2. Modes: "start study mode", "I'm done gaming", "exit this mode".
+    mode_hit = modes.match(norm)
+    if mode_hit:
+        reply = modes.run(*mode_hit)
+        log(f"mode {mode_hit} -> {reply} ({(time.perf_counter() - t0) * 1000:.0f} ms)")
+        notch.done(reply)
+        return reply
+
+    # 3. Instant rules. "Click the first video" on YouTube goes straight to the video list.
     m = NTH_VIDEO.search(norm)
     if m and m.group(1) in ORDINALS and "youtube" in (window.get("title") or "").lower():
         hit = ("youtube_click", {"n": ORDINALS[m.group(1)], "fullscreen": bool(m.group(2))})
@@ -169,7 +181,7 @@ def handle_command(text, window):
         notch.done(reply)
         return reply
 
-    # 3. AI router.
+    # 4. AI router.
     try:
         reply = route_with_ai(text, window)
     except Exception as e:

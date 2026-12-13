@@ -225,6 +225,20 @@ def open_settings(page):
     return f"Opened {page} settings."
 
 
+# ---- modes (Settings > Modes) -------------------------------------------------------------
+@tool("start_mode", "modes", "Start one of the user's modes (routines that open apps, set Do Not Disturb, etc.). "
+      "Use the mode's name as the user said it.", {"name": S_("Mode name, e.g. Study or Valorant")}, ["name"])
+def start_mode(name):
+    import modes
+    return modes.run("start", name)
+
+
+@tool("end_mode", "modes", "End the mode that's on now (\"I'm done studying\", \"exit this mode\").")
+def end_mode():
+    import modes
+    return modes.run("stop")
+
+
 # ---- timers -------------------------------------------------------------------------------
 @tool("timer", "timers", "Start a countdown timer (shown in a bubble with a progress ring beside the notch).",
       {"seconds": N_("Length in seconds"), "label": S_("Optional name")}, ["seconds"])
