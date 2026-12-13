@@ -84,6 +84,23 @@ The notch sits at the top centre of the screen and grows when there's something 
 
 **Notifications** from your apps show in the notch with the app's icon for a few seconds. They stay quiet during Do Not Disturb.
 
+## Modes
+
+A mode switches several things at once, like Samsung's Modes and Routines. Set them up in **Settings › Modes**, starting from a template (Study, Gaming, Work, Workout, Night) or a blank one.
+
+When a mode starts, it can:
+- turn on Windows' Do Not Disturb,
+- open apps, websites, playlists, folders or files,
+- close distracting apps, like Discord during study,
+- set the volume and the brightness,
+- end by itself after 25 minutes to 4 hours.
+
+When it ends, it can close the apps it opened and put Do Not Disturb, volume and brightness back. Turn both off and only the mode's icon goes away.
+
+Start one by voice with "start study mode", "let's begin valorant mode" or "gaming time", and end it with "I'm done studying" or "exit this mode". Each mode can have other names, so "valo" can start Valorant mode.
+
+While a mode is on, its icon sits beside the date in the notch: click it twice to end the mode. A mode that ends by itself shows a bubble on the left of the notch instead, with its icon inside a ring that empties until the mode ends.
+
 ## The dock
 
 <img src="docs/images/dock.png" alt="The dock at the bottom of the screen with Spotify magnified under the pointer and its neighbours slightly larger" width="880">
@@ -94,7 +111,7 @@ The dock replaces the taskbar. Icons near the pointer grow and push their neighb
 
 ### Install
 
-1. Download **`Gizmo_1.0.3_x64-setup.exe`** from the [latest release](https://github.com/RudraSomaiya/gizmo/releases/latest).
+1. Download **`Gizmo_1.1.0_x64-setup.exe`** from the [latest release](https://github.com/RudraSomaiya/gizmo/releases/latest).
 2. Run it. The installer isn't code-signed yet, so Windows SmartScreen may warn you: choose **More info › Run anyway**.
 3. Gizmo starts with the setup. Pick a mode, paste a free [Groq key](https://console.groq.com/keys) if the mode needs one, and you're done.
 
