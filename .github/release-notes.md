@@ -1,22 +1,17 @@
-**Modes: switch several things at once, by voice or with one click.**
+**Siri Glass: a new style for the notch, plus a floating pill notch.**
 
-Like Samsung's Modes and Routines. Set them up in **Settings › Modes**, starting from a template (Study, Gaming, Work, Workout, Night) or a blank mode.
+Pick them in **Settings › Appearance**.
 
-**When a mode starts, it can:**
-- turn on Windows' Do Not Disturb,
-- open apps, websites, playlists, folders or files,
-- close distracting apps, like Discord during study,
-- set the volume and the brightness,
-- end by itself after 25 minutes to 4 hours.
+**Siri Glass** makes the notch black with a clear glass edge at the bottom:
+- What's behind the notch shows through that edge, magnified into it like light through thick glass. That's your wallpaper, or the app you're in: while the notch is open, Gizmo copies the strip of screen behind it about 30 times a second.
+- A thin rim catches the light. It brightens as you speak, and a light runs along it while Gizmo works on a command.
+- The voice panel gets a deeper glass edge and rounder corners, and the notch still springs open the way it always has.
+- **Glass height** sets how far up the notch the glass reaches before it turns black, from 50% to 250%.
 
-**When it ends,** it can close the apps it opened and put Do Not Disturb, volume and brightness back, or leave everything as it is.
+**Pill notch** floats the notch 8 px below the top of the screen with all four corners rounded and no flares, like the floating dock. It works with every style, and the timer and mode bubbles move down with it.
 
-**By voice:** "start study mode", "let's begin valorant mode" or "gaming time" starts a mode; "I'm done studying" or "exit this mode" ends it. Give a mode other names, like "valo", in its settings.
+**Good to know:** while the notch is open in Siri Glass, it doesn't show in screenshots or screen sharing. Gizmo leaves it out of screen capture so the glass shows what's behind it, not itself. Idle, and in every other style, it shows as normal. This needs Windows 10 version 2004 or later; on older versions the glass shows your wallpaper instead.
 
-**In the notch:** the running mode's icon sits beside the date; click it twice to end the mode. A mode that ends by itself gets a bubble on the left of the notch instead, with its icon inside a ring that counts down. The bubble hides with a smart or hidden notch instead of keeping it on screen.
+**Updating:** from 1.0.3 or 1.1.0, open **Settings › About** and click **Update**, or let Auto-update install it after a day. From 1.0.0–1.0.2, download the installer below once.
 
-**Also new:** the Control Center's Do Not Disturb button now switches Windows' real Do Not Disturb.
-
-**Updating:** from 1.0.3, open **Settings › About** and click **Update**, or let Auto-update install it after a day. From 1.0.0–1.0.2, download the installer below once.
-
-**Install:** download `Gizmo_1.1.0_x64-setup.exe` below and run it. The installer isn't code-signed yet, so Windows SmartScreen may warn you: choose **More info › Run anyway**.
+**Install:** download `Gizmo_1.2.0_x64-setup.exe` below and run it. The installer isn't code-signed yet, so Windows SmartScreen may warn you: choose **More info › Run anyway**.
