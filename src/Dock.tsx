@@ -677,6 +677,16 @@ const Dock = memo(function Dock() {
   const isAdaptive = dockAdaptive && dockMode === 'fixed' && isMaximized && isExpanded && !isHidden;
   const gap = isAdaptive ? 0 : floatGap;
   const floating = gap > 0;
+  // A floating dock is a capsule (corners half its height), like the pill notch.
+  const [dockHeight, setDockHeight] = useState(0);
+  useEffect(() => {
+    const el = dockRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setDockHeight(el.offsetHeight));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const floatRadius = floating && dockHeight > 0 ? Math.round(dockHeight / 2) : 18;
   // Nearly full width, 24px margin per side. Width is pre-scale, so (viewport - 48*scale) / scale.
   const adaptiveWidth = (viewportWidth - 48 * scale) / scale;
 
@@ -1623,10 +1633,10 @@ const Dock = memo(function Dock() {
           y: !isReady ? -800 : (isHidden ? 100 + gap : 0),
           width: isExpanded && !isHidden ? (isAdaptive ? adaptiveWidth : 'auto') : 34,
           height: isExpanded && !isHidden ? 'auto' : 34,
-          borderTopLeftRadius: (isImpacted || isExpanded) && !isHidden ? 18 : 17,
-          borderTopRightRadius: (isImpacted || isExpanded) && !isHidden ? 18 : 17,
-          borderBottomLeftRadius: (isImpacted || isExpanded) && !isHidden ? (floating ? 18 : 0) : 17,
-          borderBottomRightRadius: (isImpacted || isExpanded) && !isHidden ? (floating ? 18 : 0) : 17,
+          borderTopLeftRadius: (isImpacted || isExpanded) && !isHidden ? floatRadius : 17,
+          borderTopRightRadius: (isImpacted || isExpanded) && !isHidden ? floatRadius : 17,
+          borderBottomLeftRadius: (isImpacted || isExpanded) && !isHidden ? (floating ? floatRadius : 0) : 17,
+          borderBottomRightRadius: (isImpacted || isExpanded) && !isHidden ? (floating ? floatRadius : 0) : 17,
           opacity: 1,
           scale: scale,
         }}
@@ -1650,8 +1660,8 @@ const Dock = memo(function Dock() {
           edge="bottom"
           flare={isExpanded && !isHidden && !floating ? 13 : 0}
           settling={startupAnimating}
-          radius={(isImpacted || isExpanded) && !isHidden ? 18 : 17}
-          edgeRadius={(isImpacted || isExpanded) && !isHidden ? (floating ? 18 : 0) : 17}
+          radius={(isImpacted || isExpanded) && !isHidden ? floatRadius : 17}
+          edgeRadius={(isImpacted || isExpanded) && !isHidden ? (floating ? floatRadius : 0) : 17}
         />
         <AnimatePresence>
           {isExpanded && (
