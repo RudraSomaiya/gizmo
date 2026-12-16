@@ -84,6 +84,8 @@ The notch sits at the top centre of the screen and grows when there's something 
 
 **Notifications** from your apps show in the notch with the app's icon for a few seconds. They stay quiet during Do Not Disturb.
 
+**Styles:** pick how the notch and dock are drawn in **Settings › Appearance**: Solid, Frosted Glass, Liquid Glass, Material You or **Siri Glass**. Siri Glass makes the notch black with a clear glass edge at the bottom. What's behind the notch, your wallpaper or the app you're in, shows through that edge, magnified into it like light through thick glass, with a rim that lights up as you speak. **Glass height** sets how far up the glass reaches. Turn on **Pill notch** to float the notch just below the top of the screen with all its corners rounded, in any style.
+
 ## Modes
 
 A mode switches several things at once, like Samsung's Modes and Routines. Set them up in **Settings › Modes**, starting from a template (Study, Gaming, Work, Workout, Night) or a blank one.
@@ -177,6 +179,7 @@ gizmo/
 - A download you save to a folder by hand, outside the ones listed above, doesn't show progress. Browsers don't say how big a download will be, so downloads never show a percent.
 - The offline mode needs Ollama installed separately, and a model with tool calling (Qwen 2.5 or Llama 3.2 work).
 - The installer isn't code-signed yet, so Windows SmartScreen warns the first time (More info › Run anyway).
+- While the notch is open in Siri Glass, it doesn't show in screenshots or screen sharing: Gizmo leaves it out of screen capture so its glass can show what's behind it. Idle, and in every other style, it shows as normal.
 - Automatic updates start with 1.0.3. If you have 1.0.0, 1.0.1 or 1.0.2, install 1.0.3 by hand once; after that Gizmo updates itself.
 
 ## License
