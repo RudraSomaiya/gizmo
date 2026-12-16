@@ -3526,3 +3526,8 @@ img {
 .timer-bubble.mode-bubble.open { padding-right: 0; padding-left: 6px; }
 .timer-bubble.mode-bubble .timer-ring-fill { stroke: var(--nectar-accent, #a78bfa); }
 .mode-ring-icon { display: grid; place-items: center; }
+
+/* Pill notch: it floats 8px below the top edge (PILL_GAP in App.tsx), so the bubbles beside it do too */
+.nectar-anchor.pill .timer-bubble {
+  top: 11px;
+}

@@ -74,6 +74,10 @@ import { LyricsPanel, LyricTicker, ProgressRow } from "./components/MusicLyrics"
 import { setVisibleInterval } from "./hooks/visibleInterval";
 import { ModeBadge } from "./components/ModeBadge";
 import { ModeBubble } from "./components/ModeBubble";
+import { SiriGlass, useSiriStyle, siriBand, siriVoiceExtra, SIRI_VOICE_RADIUS, GLASS_HEIGHT_KEY } from "./components/SiriGlass";
+
+// The pill notch floats this far below the top of the screen.
+const PILL_GAP = 8;
 import type { ActiveMode } from "./modeIcons";
 
 // One spring for the notch's width, height and corners, so the shape moves together. Slightly
@@ -565,6 +569,10 @@ function App() {
   const voiceClearRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const progressDoneRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [voiceLevels, setVoiceLevels] = useState<number[]>([]);
+  const siri = useSiriStyle() && isNotchWindow;
+  const [siriGlassHeight, setSiriGlassHeight] = useState(() => Number(localStorage.getItem(GLASS_HEIGHT_KEY)) || 1);
+  // Pill: the notch floats below the top edge with all four corners rounded, like a floating dock.
+  const [notchPill, setNotchPill] = useState(() => localStorage.getItem("gizmo-notch-pill") === "true");
   // Downloads / copies / installs running right now (voice/progress.py), and a short "done" after.
   const [progressItems, setProgressItems] = useState<ProgressItem[]>([]);
   const [progressDone, setProgressDone] = useState(false);
@@ -871,6 +879,8 @@ function App() {
       setSettingsAmbienceEnabled(getVal("nectar-media-ambience-enabled", "true") !== "false");
       setSettingsCompactGlowEnabled(getVal("nectar-media-compact-glow-enabled", "true") !== "false");
       setSettingsArtworkTheme(getVal("nectar-media-artwork-theme", "false") === "true");
+      setSiriGlassHeight(Number(getVal(GLASS_HEIGHT_KEY, "1")) || 1);
+      setNotchPill(getVal("gizmo-notch-pill", "false") === "true");
       setSettingsCornersEnabled(getVal("nectar-corners-enabled", "false") === "true");
       setTimeFormat24h(getVal("nectar-time-format-24h") === "true");
       setSettingsLegacyMode(getVal("nectar-legacy-mode") === "true");
@@ -1037,6 +1047,8 @@ function App() {
       "nectar-media-ambience-enabled": setSettingsAmbienceEnabled,
       "nectar-media-compact-glow-enabled": setSettingsCompactGlowEnabled,
       "nectar-media-artwork-theme": setSettingsArtworkTheme,
+      [GLASS_HEIGHT_KEY]: (v) => setSiriGlassHeight(Number(v) || 1),
+      "gizmo-notch-pill": (v) => setNotchPill(String(v) === "true"),
       "nectar-media-layout": setMediaLayout,
       "nectar-corners-enabled": setSettingsCornersEnabled,
       "nectar-scale": setScale,
@@ -2191,7 +2203,7 @@ function App() {
     if (!isExpanded || isHidden) {
       return isImpacted ? 28.9 : 44.2;
     }
-    if (voiceActive && voice) return voiceSize(voice).height;
+    if (voiceActive && voice) return voiceSize(voice).height + (siri ? siriVoiceExtra(siriGlassHeight) : 0);
     if (nectarMode === 'agent') {
       const ask = agentActivity?.ask;
       const qs = ask?.questions;
@@ -2230,6 +2242,9 @@ function App() {
   };
 
   const isCalendarMode = nectarMode === 'calendar';
+  // Bottom corners (all four for the pill), and the concave flares that join the notch to the top edge
+  const notchRadius = isCalendarMode ? 28 : (siri && voiceActive ? SIRI_VOICE_RADIUS : 18);
+  const notchFlare = isImpacted && !notchPill ? 13 : 0;
   // Calendar, command center and shelf are big, dense panels; glass styles thicken the fill for them
   const isPanelOpen = isHovered && (isCalendarMode || nectarMode === 'command-center' || nectarMode === 'shelf');
 
@@ -2285,25 +2300,25 @@ function App() {
       </AnimatePresence>
 
       <div style={{ zoom: scale, width: '100%', display: notchEnabled ? 'flex' : 'none', justifyContent: 'center' }}>
-        <div className="nectar-anchor">
+        <div className={`nectar-anchor${notchPill ? " pill" : ""}`}>
         <motion.div
           ref={nectarRef}
-          className={`nectar ${isHovered || musicStayOpen ? 'expanded' : ''} ${isImpacted ? 'is-impacted' : ''} ${isPanelOpen ? 'panel-open' : ''}`}
+          className={`nectar ${isHovered || musicStayOpen ? 'expanded' : ''} ${isImpacted ? 'is-impacted' : ''} ${isPanelOpen ? 'panel-open' : ''} ${siri && voice ? `voice-${voice.state}` : ''}`}
           onMouseEnter={() => setIsNotchHovered(true)}
         onMouseLeave={() => setIsNotchHovered(false)}
         onWheel={handleWheel}
         initial={{ y: 250, width: 30.6, height: 44.2, borderTopLeftRadius: 18, borderTopRightRadius: 18, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, scaleX: 1, scaleY: 1, opacity: 0 }}
         animate={{
-          y: !isReady ? 250 : (isHidden ? -100 : 0),
+          y: !isReady ? 250 : (isHidden ? -100 : (notchPill ? PILL_GAP : 0)),
           width: !isReady ? 34 : (isExpanded && !isHidden ? getDynamicWidth() : (isImpacted ? 39.1 : 30.6)),
           height: !isReady ? 34 : getDynamicHeight(),
           opacity: isReady ? 1 : 0,
           scaleX: 1,
           scaleY: 1,
-          borderTopLeftRadius: isImpacted ? 0 : 18,
-          borderTopRightRadius: isImpacted ? 0 : 18,
-          borderBottomLeftRadius: isCalendarMode ? 28 : 18,
-          borderBottomRightRadius: isCalendarMode ? 28 : 18,
+          borderTopLeftRadius: notchPill ? notchRadius : (isImpacted ? 0 : 18),
+          borderTopRightRadius: notchPill ? notchRadius : (isImpacted ? 0 : 18),
+          borderBottomLeftRadius: notchRadius,
+          borderBottomRightRadius: notchRadius,
         }}
         onClick={(e) => {
           e.stopPropagation();
@@ -2333,7 +2348,14 @@ function App() {
             setNectarMode(targetMode);
           }
         }}
-        style={{ originY: 0, ...musicTint }}
+        style={{
+          originY: 0,
+          ...musicTint,
+          ...(siri ? {
+            "--siri-voice-extra": `${siriVoiceExtra(siriGlassHeight)}px`,
+            "--voice-level": voice?.state === 'listening' && voiceLevels.length ? Math.min(1, Math.max(0, (Math.max(...voiceLevels.slice(-2)) - 0.2) / 0.6)).toFixed(2) : "0",
+          } as React.CSSProperties : {}),
+        }}
         transition={{
           width: SHELL_SPRING,
           height: SHELL_SPRING,
@@ -3109,7 +3131,26 @@ function App() {
           )}
         </AnimatePresence>
 
-        <SurfaceShape edge="top" flare={isImpacted ? 13 : 0} radius={isCalendarMode ? 28 : 18} edgeRadius={18}>
+        <SurfaceShape edge="top" flare={notchFlare} radius={notchRadius} edgeRadius={notchPill ? notchRadius : 18}>
+            {siri && isReady && (() => {
+              const w = isExpanded && !isHidden ? getDynamicWidth() : (isImpacted ? 39.1 : 30.6);
+              const h = getDynamicHeight();
+              const open = !isHidden && (voiceActive || h > 40);
+              return (
+                <SiriGlass
+                  width={w}
+                  height={h}
+                  top={notchPill ? PILL_GAP : 0}
+                  flare={notchFlare}
+                  radius={notchRadius}
+                  topRadius={notchPill ? notchRadius : 0}
+                  band={siriBand(voiceActive ? "voice" : h > 40 ? "panel" : "idle", siriGlassHeight)}
+                  live={open}
+                  scale={scale}
+                  thinking={voice?.state === 'thinking' || voice?.state === 'transcribing'}
+                />
+              );
+            })()}
             <AnimatePresence>
               {isMusicMode && settingsAmbienceEnabled && !settingsArtworkTheme && albumArtUrl && isHovered && !isCalendarMode && (
                 <motion.div
