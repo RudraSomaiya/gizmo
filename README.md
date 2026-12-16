@@ -113,7 +113,7 @@ The dock replaces the taskbar. Icons near the pointer grow and push their neighb
 
 ### Install
 
-1. Download **`Gizmo_1.2.0_x64-setup.exe`** from the [latest release](https://github.com/RudraSomaiya/gizmo/releases/latest).
+1. Download **`Gizmo_1.2.1_x64-setup.exe`** from the [latest release](https://github.com/RudraSomaiya/gizmo/releases/latest).
 2. Run it. The installer isn't code-signed yet, so Windows SmartScreen may warn you: choose **More info › Run anyway**.
 3. Gizmo starts with the setup. Pick a mode, paste a free [Groq key](https://console.groq.com/keys) if the mode needs one, and you're done.
 
