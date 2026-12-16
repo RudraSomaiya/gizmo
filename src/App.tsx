@@ -2264,6 +2264,7 @@ function App() {
           "--nectar-text-muted": withAlpha(musicTheme.text, 0.65),
           "--nectar-border": withAlpha(musicTheme.text, 0.12),
           "--music-accent": musicTheme.accent,
+          ...(siri ? { "--siri-body": musicTheme.background } : {}),
         } as React.CSSProperties)
       : undefined;
 

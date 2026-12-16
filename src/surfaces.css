@@ -325,7 +325,8 @@
 .siri-body {
     position: absolute;
     inset: 0;
-    background: #000;
+    /* Black, or the album's colour while music plays with album colours on (--siri-body, set in App.tsx) */
+    background: var(--siri-body, #000);
     -webkit-mask-image: linear-gradient(180deg,
         #000 0,
         #000 calc(100% - var(--siri-band) * 1.9),
@@ -338,7 +339,7 @@
         rgba(0, 0, 0, 0.55) calc(100% - var(--siri-band) * 0.75),
         rgba(0, 0, 0, 0.06) calc(100% - 2px),
         transparent 100%);
-    transition: -webkit-mask-image 0.3s ease;
+    transition: background-color 0.3s ease;
 }
 
 /* The light catching the glass: a bright line along the bottom, a soft shine above it, faint sides.
