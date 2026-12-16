@@ -34,6 +34,7 @@ mod memory_saver;
 mod webview_args;
 mod on_demand_windows;
 mod wallpaper;
+mod glass;
 mod live_preview;
 
 use tauri::Manager;
@@ -254,6 +255,7 @@ fn main() {
             restore_windows_accent,
             windows_accent_backup_exists,
             wallpaper::is_backdrop_covered,
+            glass::glass_capture,
             get_monitors,
             get_dock_mode_for_window,
             get_notch_mode_for_window,
