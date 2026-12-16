@@ -5,9 +5,10 @@ import { Dropdown } from "./Dropdown";
 import { useT } from "../i18n";
 import { WindowsAccentSync } from "./WindowsAccentSync";
 import { GlassWallpaper } from "./GlassWallpaper";
+import { NotchPill, SiriGlassHeight } from "./NotchLook";
 import { THEME_PRESETS, hexToHsl, hslToHex, type ThemePreset } from "../theme";
 
-const STYLES = ["solid", "frosted", "liquid", "material"];
+const STYLES = ["solid", "frosted", "liquid", "material", "siri"];
 
 function presetBackground(preset: ThemePreset): string {
   return hslToHex(hexToHsl(preset.color).h, preset.saturation * 100, preset.brightness * 100);
@@ -108,6 +109,8 @@ export function AppearanceTab({
             </div>
             <div className="setting-divider" />
             {(themeStyle === "frosted" || themeStyle === "liquid") && <GlassWallpaper />}
+            {themeStyle === "siri" && <SiriGlassHeight />}
+            <NotchPill />
           </>
         )}
 
