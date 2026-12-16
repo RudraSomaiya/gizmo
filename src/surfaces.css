@@ -280,3 +280,111 @@
 :root:is(.style-frosted, .style-liquid) .dock:not(.dock-icon-only) .dock-icon {
     background: rgba(255, 255, 255, 0.1);
 }
+
+/* ── Siri Glass: a black notch whose bottom edge is clear glass ──
+   SiriGlass.tsx draws the layers inside the notch's fill: the glass (a live copy of the screen behind
+   the notch, or the wallpaper copy, bent by the lens filter), the black body fading out towards the
+   bottom, and the lit rim. The dock and overlays stay solid black. */
+
+:root.style-siri .nectar > .surface-fill {
+    background-color: transparent;
+    background-image: none;
+}
+
+.siri-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.siri-glass {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(28, 28, 32, 0.55);
+    background-repeat: no-repeat;
+    background-position: center 12px;
+    /* Clear glass: only a touch of blur; the lens does the work */
+    filter: blur(0.6px) url(#gizmo-lens) saturate(1.2) brightness(1.08);
+}
+
+/* Opening, before the first copy of what's behind arrives: a dark tint, never the wallpaper */
+.siri-glass.pending {
+    background-image: none !important;
+}
+
+/* While the notch is idle and no app window is behind it, the wallpaper copy is what's behind it */
+:root.has-backdrop.style-siri .siri-glass:not(.live, .pending) {
+    background-color: transparent;
+    background-image: var(--backdrop-image);
+    background-size: var(--backdrop-size);
+    /* The glass layer starts 12px above the notch (see PAD in SiriGlass.tsx) */
+    background-position: var(--backdrop-x) calc(var(--backdrop-y) + 12px);
+}
+
+.siri-body {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    -webkit-mask-image: linear-gradient(180deg,
+        #000 0,
+        #000 calc(100% - var(--siri-band) * 1.9),
+        rgba(0, 0, 0, 0.55) calc(100% - var(--siri-band) * 0.75),
+        rgba(0, 0, 0, 0.06) calc(100% - 2px),
+        transparent 100%);
+    mask-image: linear-gradient(180deg,
+        #000 0,
+        #000 calc(100% - var(--siri-band) * 1.9),
+        rgba(0, 0, 0, 0.55) calc(100% - var(--siri-band) * 0.75),
+        rgba(0, 0, 0, 0.06) calc(100% - 2px),
+        transparent 100%);
+    transition: -webkit-mask-image 0.3s ease;
+}
+
+/* The light catching the glass: a bright line along the bottom, a soft shine above it, faint sides.
+   It brightens with your voice while Gizmo listens (--voice-level, 0 to 1). */
+.siri-rim {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    overflow: hidden;
+    pointer-events: none;
+    --rim: calc(0.42 + var(--voice-level, 0) * 0.5);
+    box-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, var(--rim)),
+        inset 0 -2px 1px -1px rgba(0, 0, 0, 0.35),
+        inset 0 -12px 18px -12px rgba(255, 255, 255, calc(0.14 + var(--voice-level, 0) * 0.16)),
+        inset 1px 0 0 rgba(255, 255, 255, 0.08),
+        inset -1px 0 0 rgba(255, 255, 255, 0.08);
+    transition: box-shadow 0.08s linear;
+}
+
+/* While Gizmo works on a command, a light runs along the bottom edge */
+.siri-sweep {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 45%;
+    height: 1.5px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+    animation: siri-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes siri-sweep {
+    from { transform: translateX(-120%); }
+    to { transform: translateX(240%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .siri-sweep { animation-duration: 3.2s; }
+}
+
+/* The voice panel keeps its own height; the glass edge is added below it */
+:root.style-siri .nectar .voice-panel {
+    bottom: var(--siri-voice-extra, 0px);
+}
+
+/* What's behind the glass can be busy: a soft shadow keeps the notch's text readable over it */
+:root.style-siri .nectar :is(.voice-label, .voice-text) {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}

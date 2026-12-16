@@ -17,7 +17,7 @@ interface WallpaperBackdrop {
 }
 
 // Blur of the 640px copy per glass style; on screen it is about three times larger.
-const STYLE_BLUR: Record<string, number> = { frosted: 9, liquid: 3 };
+const STYLE_BLUR: Record<string, number> = { frosted: 9, liquid: 3, siri: 4 };
 
 const VARS = ["--backdrop-image", "--backdrop-size", "--backdrop-x", "--backdrop-top", "--backdrop-bottom"];
 
@@ -26,6 +26,8 @@ let generation = 0;
 let loaded = false;
 let covered = false;
 let watch: number | undefined;
+let watchMs = 0;
+let backdropRoot: HTMLElement | null = null;
 
 // Only the notch and dock draw a backdrop; other windows skip loading the wallpaper.
 export function enableBackdrop() {
@@ -62,6 +64,9 @@ function showBackdrop(root: HTMLElement) {
 async function checkCovered(root: HTMLElement) {
   const r = document.querySelector<HTMLElement>(".nectar, .dock")?.getBoundingClientRect();
   if (!r || r.width < 1 || r.height < 1) return;
+  // A notch tucked away above the screen (smart or hidden mode) overlaps nothing; keep what was last
+  // behind it rather than claiming the wallpaper, so it doesn't flash the wallpaper as it slides in.
+  if (r.bottom <= 0) return;
   const rect = { x: r.x, y: r.y, width: r.width, height: r.height };
   const next = await invoke<boolean>("is_backdrop_covered", { rect }).catch(() => covered);
   if (!loaded || next === covered) return;
@@ -73,13 +78,16 @@ function clearBackdrop(root: HTMLElement) {
   loaded = false;
   window.clearInterval(watch);
   watch = undefined;
+  watchMs = 0;
   root.classList.remove("has-backdrop");
   for (const name of VARS) root.style.removeProperty(name);
 }
 
 export async function applyBackdrop(root: HTMLElement, style: string) {
   const current = ++generation;
-  if (!enabled || !usesBackdrop(style) || localStorage.getItem("nectar-glass-wallpaper") !== "true") {
+  // Siri Glass always uses it: its idle glass edge shows the wallpaper. The other styles ask first.
+  const wanted = style === "siri" || localStorage.getItem("nectar-glass-wallpaper") === "true";
+  if (!enabled || !usesBackdrop(style) || !wanted) {
     clearBackdrop(root);
     return;
   }
@@ -104,7 +112,20 @@ export async function applyBackdrop(root: HTMLElement, style: string) {
   root.style.setProperty("--backdrop-top", px(r.y - d.windowY));
   root.style.setProperty("--backdrop-bottom", `calc(100% + ${px(r.y + r.h - d.windowY - d.windowHeight)})`);
   loaded = true;
+  backdropRoot = root;
   showBackdrop(root);
-  watch ??= setVisibleInterval(() => checkCovered(root), 600);
+  // Siri Glass shows the wallpaper only through a thin edge, right where a window switch is noticed
+  // first, so it looks again more often.
+  const ms = style === "siri" ? 250 : 600;
+  if (watch === undefined || watchMs !== ms) {
+    window.clearInterval(watch);
+    watch = setVisibleInterval(() => checkCovered(root), ms);
+    watchMs = ms;
+  }
   checkCovered(root);
+}
+
+/** Look again right away whether an app window is behind the surface (after it moved or grew). */
+export function recheckBackdrop() {
+  if (loaded && backdropRoot) checkCovered(backdropRoot);
 }

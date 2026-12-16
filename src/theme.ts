@@ -110,7 +110,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 
 export const DEFAULT_ACCENT_COLOR = "#0a84ff";
 
-export const THEME_STYLES = ["solid", "frosted", "liquid", "material"] as const;
+export const THEME_STYLES = ["solid", "frosted", "liquid", "material", "siri"] as const;
 
 // Background opacity each style is designed around; picking a style sets it, the slider can still change it.
 export const STYLE_OPACITY: Record<string, number> = {
@@ -118,6 +118,7 @@ export const STYLE_OPACITY: Record<string, number> = {
   frosted: 0.6,
   liquid: 0.45,
   material: 0.96,
+  siri: 1,
 };
 
 const darkScheme = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
@@ -219,11 +220,12 @@ export async function applyTheme(
   brightness?: number
 ) {
   const root = document.documentElement;
-  mode = resolveMode(mode);
 
   // Legacy Mode keeps the classic look: no glass or Material You, and monochrome highlights.
   const legacy = localStorage.getItem("nectar-legacy-mode") === "true";
   const style = legacy ? "solid" : localStorage.getItem("nectar-theme-style") || "solid";
+  // Siri Glass is a black notch with white text, whatever the colour mode.
+  mode = style === "siri" ? "dark" : resolveMode(mode);
   root.classList.remove(...THEME_STYLES.map((s) => `style-${s}`));
   root.classList.add(`style-${(THEME_STYLES as readonly string[]).includes(style) ? style : "solid"}`);
 
