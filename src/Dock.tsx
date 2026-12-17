@@ -667,7 +667,7 @@ const Dock = memo(function Dock() {
 
   // Start/Search open on this monitor works like the Windows taskbar: the dock shows in every mode.
   const isHidden = !isShellSurfaceFocused && (
-    ((dockMode === 'smart' || dockMode === 'peek') && isFullscreen) ||
+    isFullscreen ||  // full-screen apps (games, videos) hide the dock in every mode, fixed included
     (!startupAnimating && (
       (dockMode === 'smart' && isOverlapped && interactionState === 'none') ||
       (dockMode === 'peek' && interactionState === 'none')
@@ -688,7 +688,10 @@ const Dock = memo(function Dock() {
   }, []);
   const floatRadius = floating && dockHeight > 0 ? Math.round(dockHeight / 2) : 18;
   // Nearly full width, 24px margin per side. Width is pre-scale, so (viewport - 48*scale) / scale.
-  const adaptiveWidth = (viewportWidth - 48 * scale) / scale;
+  // Edge to edge: the bar fills the strip kept free for the fixed dock, so no wallpaper shows beside it.
+  const adaptiveWidth = viewportWidth / scale;
+  // Top corners: square for the full-width bar, round otherwise.
+  const topRadius = isAdaptive ? 0 : floatRadius;
 
   useEffect(() => {
     let cleared = false;
@@ -1633,8 +1636,8 @@ const Dock = memo(function Dock() {
           y: !isReady ? -800 : (isHidden ? 100 + gap : 0),
           width: isExpanded && !isHidden ? (isAdaptive ? adaptiveWidth : 'auto') : 34,
           height: isExpanded && !isHidden ? 'auto' : 34,
-          borderTopLeftRadius: (isImpacted || isExpanded) && !isHidden ? floatRadius : 17,
-          borderTopRightRadius: (isImpacted || isExpanded) && !isHidden ? floatRadius : 17,
+          borderTopLeftRadius: (isImpacted || isExpanded) && !isHidden ? topRadius : 17,
+          borderTopRightRadius: (isImpacted || isExpanded) && !isHidden ? topRadius : 17,
           borderBottomLeftRadius: (isImpacted || isExpanded) && !isHidden ? (floating ? floatRadius : 0) : 17,
           borderBottomRightRadius: (isImpacted || isExpanded) && !isHidden ? (floating ? floatRadius : 0) : 17,
           opacity: 1,
@@ -1653,14 +1656,15 @@ const Dock = memo(function Dock() {
           opacity: { type: "tween", duration: 0.2 },
           scale: { duration: 0 },
         }}
-        style={{ originX: 0.5, originY: 1, minWidth: 34, marginBottom: gap }}
+        /* The full-width bar is the dock's height plus the float gap, padding included: exactly the strip the fixed dock reserves. */
+        style={{ originX: 0.5, originY: 1, minWidth: 34, marginBottom: gap, ...(isAdaptive && floatGap > 0 ? { minHeight: 52 + floatGap, boxSizing: 'border-box' } : {}) }}
         onContextMenu={(e) => handleContextMenu(e, null)}
       >
         <SurfaceShape
           edge="bottom"
-          flare={isExpanded && !isHidden && !floating ? 13 : 0}
+          flare={isExpanded && !isHidden && !floating && !isAdaptive ? 13 : 0}
           settling={startupAnimating}
-          radius={(isImpacted || isExpanded) && !isHidden ? floatRadius : 17}
+          radius={(isImpacted || isExpanded) && !isHidden ? topRadius : 17}
           edgeRadius={(isImpacted || isExpanded) && !isHidden ? (floating ? floatRadius : 0) : 17}
         />
         <AnimatePresence>

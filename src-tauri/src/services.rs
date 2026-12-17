@@ -3357,7 +3357,11 @@ fn register_dock_appbar_inner(window: tauri::WebviewWindow, attempt: i32) {
             return;
         }
 
-        let pr = ((56.0 * nectar_scale) * scale) as i32;
+        // Keep exactly the dock's height (52 px) plus its float gap free, so maximized windows meet the dock
+        // with no empty strip beside or above it.
+        let gap = crate::utils::get_setting_str(window.app_handle(), "nectar-dock-float-gap")
+            .and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0).max(0.0);
+        let pr = (((52.0 + gap) * nectar_scale) * scale).round() as i32;
 
         
         unsafe {

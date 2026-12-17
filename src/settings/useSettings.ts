@@ -994,6 +994,8 @@ export function useSettings() {
   const changeDockFloatGap = (value: string) => {
     setDockFloatGap(value);
     saveSetting("nectar-dock-float-gap", value);
+    // A fixed dock reserves its height plus the gap: reserve again once the setting is stored.
+    setTimeout(() => invoke("sync_appbar").catch(() => {}), 300);
   };
 
   const toggleNotchEnabled = () => {
