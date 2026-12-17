@@ -206,6 +206,9 @@ def main():
         except Exception as e:
             state["error"] = str(e)
             log(f"load failed: {e}")
+            # Quit after waiting requests get the error, so the next key press starts a fresh worker.
+            time.sleep(3)
+            os._exit(1)
 
     threading.Thread(target=_load, daemon=True).start()
     threading.Thread(target=idle_watch, daemon=True).start()

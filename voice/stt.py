@@ -77,7 +77,9 @@ def ensure_started():
     if _online_mode():  # speech goes to Groq: no local worker, no GPU memory
         return
     with _lock:
-        if _proc is not None and _proc.poll() is None and _alive():
+        # A worker we started is still running: it may still be loading (no /health yet). Starting
+        # another here (each tap of a double tap calls this) loads the model twice and fills the GPU.
+        if _proc is not None and _proc.poll() is None:
             return
         if _alive():
             return
