@@ -35,6 +35,28 @@ KEY_ALIASES = {"right alt": {"right alt", "alt gr", "altgr", "right menu"},
                "right ctrl": {"right ctrl", "right control"}}
 MODIFIERS = {"ctrl", "left ctrl", "right ctrl", "alt", "left alt", "right alt", "alt gr", "shift", "left shift",
              "right shift", "left windows", "right windows"}
+# The keyboard library names a key the way the keyboard layout does: right Ctrl is "strg-rechts" on a
+# German layout and "ctrl droite" on a French one. (virtual key, scan code) of our default hotkeys, so we
+# can ask what this layout calls them.
+HOTKEY_CODES = {"right ctrl": (0xA3, 0x1D), "right alt": (0xA5, 0x38)}
+# Names too generic to trust: they would also match the left-hand key.
+GENERIC_NAMES = {"ctrl", "control", "alt", "menu", "shift", "windows"}
+
+
+def layout_names(key):
+    """What the current keyboard layout calls one of our hotkeys, as the keyboard library reports it."""
+    codes = HOTKEY_CODES.get(key)
+    if not codes:
+        return set()
+    try:
+        from keyboard import _winkeyboard
+        from keyboard._canonical_names import normalize_name
+        vk, scan = codes
+        names = {normalize_name(n) for n in _winkeyboard.get_event_names(scan, vk, 1, ()) if n}
+        return names - GENERIC_NAMES
+    except Exception as e:
+        log(f"key names for {key} failed: {e}")
+        return set()
 
 
 class Voice:
@@ -51,7 +73,7 @@ class Voice:
         self.busy = threading.Lock()
         self.keys = {}
         for key, mode in ((S["command_key"], "command"), (S["dictate_key"], "dictate")):
-            for alias in KEY_ALIASES.get(key, {key}):
+            for alias in KEY_ALIASES.get(key, {key}) | layout_names(key):
                 self.keys[alias] = mode
 
     # -- hotkeys ------------------------------------------------------------------------
@@ -109,7 +131,7 @@ class Voice:
             if not (self.pressed_at == stamp and self.mode):
                 break
             pcm = self.rec.snapshot()
-            if len(pcm) < audio.RATE * 0.8 or not stt.ready():
+            if len(pcm) < audio.RATE * 0.8 or not stt.ready_on_gpu():  # on the CPU a pass only slows the final text
                 continue
             t = time.perf_counter()
             text = stt.transcribe_partial(pcm[-audio.RATE * 30:], prompt)
@@ -148,7 +170,7 @@ class Voice:
             log(f"stt failed: {e}")
             notch.error("Speech recognition failed.", mode)
             return None
-        log(f"{mode}: heard {text!r} ({len(pcm) / 16000:.1f}s audio, stt {(time.perf_counter() - t0) * 1000:.0f} ms)")
+        log(f"{mode}: heard {len(text)} chars ({len(pcm) / 16000:.1f}s audio, stt {(time.perf_counter() - t0) * 1000:.0f} ms)")
         return text
 
     def _answer_question(self, text, asks):
@@ -159,7 +181,7 @@ class Voice:
         allow, choices, ask_id = res
         if not notch.answer(allow, choices, ask_id):
             return False
-        log(f"answered question {ask_id} by voice: {text!r} -> {'allow' if allow else 'deny'} {choices}")
+        log(f"answered question {ask_id} by voice -> {'allow' if allow else 'deny'} {choices}")
         notch.done(("Choice " + ", ".join(str(c + 1) for c in choices)) if choices else ("Allowed." if allow else "Denied."))
         return True
 
@@ -233,6 +255,25 @@ def _single_instance():
     return h
 
 
+def _forget_old_speech_logs():
+    """Logs before 1.2.3 kept what you said and what Gizmo typed, word for word. Clear them once.
+    (The log now records only lengths and timings.)"""
+    from common import LOG_FILE, data_path
+    marker = data_path("speech-logs-cleared")
+    if os.path.exists(marker):
+        return
+    for path in (LOG_FILE, LOG_FILE + ".1"):
+        try:
+            open(path, "w").close()
+        except OSError:
+            pass
+    try:
+        os.makedirs(os.path.dirname(marker), exist_ok=True)
+        open(marker, "w").close()
+    except OSError:
+        pass
+
+
 def _read_wav(path):
     with wave.open(path) as w:
         rate, ch = w.getframerate(), w.getnchannels()
@@ -280,6 +321,7 @@ def main():
         return
 
     mutex = _single_instance()  # noqa: F841
+    _forget_old_speech_logs()
     timers.load_saved()
     threading.Thread(target=_nectar_watch, daemon=True).start()
     v = Voice()

@@ -219,6 +219,7 @@ fn main() {
             uninstall_nectar,
             get_diagnostics,
             open_log_folder,
+            log_frontend_error,
             set_hitbox_logging,
             get_hitbox_logging,
             get_volume,

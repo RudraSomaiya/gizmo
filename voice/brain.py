@@ -1,7 +1,6 @@
 """What happens after you speak: dictation goes into the box you're in; commands go through
 selection rewrite -> instant rules -> the AI router with tools."""
 import datetime as dt
-import json
 import re
 import time
 
@@ -86,7 +85,7 @@ def run_tool(name, args):
         if ok is not True:
             return "Cancelled (not confirmed)."
     try:
-        log(f"tool {name} {json.dumps(args)[:300]}")
+        log(f"tool {name} ({', '.join(args)})")  # argument names only: values can be what you said
         out = str(t["fn"](**args))
         # Steps that open or switch things move the cursor: later steps should follow it.
         if t["category"] in ("apps", "web", "screen") and name not in ("screen_read", "screen_copy", "screenshot"):
@@ -152,7 +151,7 @@ def handle_command(text, window):
         if selected.strip():
             notch.thinking(f"{text} ({len(selected.split())} words selected)")
             reply = tools.rewrite_selection(text, selected)
-            log(f"rewrite -> {reply} ({(time.perf_counter() - t0) * 1000:.0f} ms)")
+            log(f"rewrite -> {len(str(reply or ""))} chars ({(time.perf_counter() - t0) * 1000:.0f} ms)")
             notch.done(reply)
             return reply
         if REFERS_TO_SELECTION.search(norm):
@@ -164,7 +163,7 @@ def handle_command(text, window):
     mode_hit = modes.match(norm)
     if mode_hit:
         reply = modes.run(*mode_hit)
-        log(f"mode {mode_hit} -> {reply} ({(time.perf_counter() - t0) * 1000:.0f} ms)")
+        log(f"mode {mode_hit} -> {len(str(reply or ""))} chars ({(time.perf_counter() - t0) * 1000:.0f} ms)")
         notch.done(reply)
         return reply
 
@@ -177,7 +176,7 @@ def handle_command(text, window):
     if hit:
         name, args = hit
         reply = run_tool(name, args)
-        log(f"rule {name} -> {reply} ({(time.perf_counter() - t0) * 1000:.0f} ms)")
+        log(f"rule {name} -> {len(str(reply or ""))} chars ({(time.perf_counter() - t0) * 1000:.0f} ms)")
         notch.done(reply)
         return reply
 
@@ -188,7 +187,7 @@ def handle_command(text, window):
         log(f"router failed: {e}")
         notch.error("Groq didn't answer. Try again in a moment.")
         return str(e)
-    log(f"ai -> {reply} ({(time.perf_counter() - t0) * 1000:.0f} ms)")
+    log(f"ai -> {len(str(reply or ""))} chars ({(time.perf_counter() - t0) * 1000:.0f} ms)")
     notch.done(reply)
     return reply
 

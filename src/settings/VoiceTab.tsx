@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Mic, Sparkles, Timer, Bell, Keyboard, Gauge, Cpu, HelpCircle } from "lucide-react";
-import { emit } from "@tauri-apps/api/event";
+import { Mic, Sparkles, Timer, Bell, Keyboard, Gauge, Cpu, HelpCircle, Languages } from "lucide-react";
+import { emit, listen } from "@tauri-apps/api/event";
 import { SettingRow } from "./SettingRow";
 import { Dropdown } from "./Dropdown";
 import { SettingSection } from "./SettingSection";
@@ -17,8 +17,22 @@ function useStored(key: string, fallback: string, allowed: string[]) {
     localStorage.setItem(key, next);
     invoke("save_setting", { key, value: next }).catch(() => { });
   };
-  return [value, change] as const;
+  return [value, change, setValue] as const;
 }
+
+/** Speech language choices (voice/settings.py speech_language). Names in their own language. */
+const SPEECH_LANGUAGES = [
+  { value: "app", label: "Same as Gizmo" },
+  { value: "auto", label: "Detect each time" },
+  { value: "en", label: "English" },
+  { value: "hi", label: "हिन्दी" },
+  { value: "de", label: "Deutsch" },
+  { value: "es", label: "Español" },
+  { value: "fr", label: "Français" },
+  { value: "pl", label: "Polski" },
+  { value: "tr", label: "Türkçe" },
+  { value: "ar", label: "العربية" },
+];
 
 const MODES = ["raw", "clean", "polished"];
 const IDLE = ["300", "600", "1800", "0"];
@@ -28,7 +42,17 @@ export function VoiceTab() {
   const [idle, setIdle] = useStored("nectar-voice-idle", "600", IDLE);
   const [notify, setNotify] = useStored("nectar-voice-notifications", "true", ["true", "false"]);
   const [usage, setUsage] = useStored("nectar-voice-claude-usage", "false", ["true", "false"]);
-  const [engine, setEngine] = useStored("gizmo-engine-mode", "balanced", ["offline", "balanced", "online"]);
+  const [engine, setEngine, showEngine] = useStored("gizmo-engine-mode", "balanced", ["offline", "balanced", "online"]);
+  const [speechLang, setSpeechLang] = useStored("gizmo-speech-language", "app", SPEECH_LANGUAGES.map((l) => l.value));
+
+  // Nothing chosen yet: show the mode the voice engine picked (All online without an NVIDIA card).
+  useEffect(() => {
+    const un = listen<{ kind?: string; mode?: string }>("voice-event", (e) => {
+      const m = e.payload?.mode;
+      if (e.payload?.kind === "engine-status" && m && !localStorage.getItem("gizmo-engine-mode")) showEngine(m);
+    });
+    return () => { un.then((f) => f()); };
+  }, []);
 
   return (
     <>
@@ -53,6 +77,19 @@ export function VoiceTab() {
             { value: "online", label: "All online" },
           ]}
         />
+      </SettingRow>
+      <SettingRow
+        icon={Languages}
+        label="Speech language"
+        desc={
+          speechLang === "app"
+            ? "The language you speak in, same as Gizmo's own language (Settings › General)."
+            : speechLang === "auto"
+              ? "Gizmo works out the language each time. Short clips are sometimes guessed wrong."
+              : "Gizmo always expects this language."
+        }
+      >
+        <Dropdown value={speechLang} onChange={setSpeechLang} options={SPEECH_LANGUAGES} />
       </SettingRow>
       <SettingRow icon={HelpCircle} label="Setup and tutorial" desc="Groq key, local models, and a tour of the voice keys." action divider={false} onClick={() => emit("settings-navigate", "setup").catch(() => { })} />
       </SettingSection>

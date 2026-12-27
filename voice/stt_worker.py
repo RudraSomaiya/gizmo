@@ -63,6 +63,10 @@ def load():
     except Exception as e:  # GPU off (Eco mode), no NVIDIA GPU, or its CUDA libraries missing
         log(f"cuda failed ({e}); falling back to cpu int8")
         state["cuda_error"] = str(e)
+        # Only a GPU that was switched off (laptop Eco mode) is worth retrying once it's back. If it was
+        # there and CUDA still failed (old driver, too little video memory), retrying would just reload
+        # the model on the CPU every minute.
+        state["gpu_off_at_load"] = not gpu_present()
         model = None
         model = WhisperModel(S["whisper_model"], device="cpu", compute_type="int8",
                              cpu_threads=max(2, (os.cpu_count() or 8) // 2))
@@ -74,8 +78,15 @@ def load():
     log(f"ready on {state['device']} in {state['load_s']} s")
 
 
-def transcribe(pcm, language, prompt):
-    with model_lock:
+class Busy(Exception):
+    """The model is working on another request."""
+
+
+def transcribe(pcm, language, prompt, wait=True):
+    # Live-transcript passes don't wait: a queue of stale passes would hold up the final text.
+    if not model_lock.acquire(blocking=wait):
+        raise Busy()
+    try:
         segs, _info = model.transcribe(
             pcm,
             language=language or None,
@@ -86,6 +97,8 @@ def transcribe(pcm, language, prompt):
             condition_on_previous_text=False,
         )
         return " ".join(s.text.strip() for s in segs).strip()
+    finally:
+        model_lock.release()
 
 
 def trim_working_set():
@@ -132,8 +145,11 @@ class Handler(BaseHTTPRequestHandler):
         if not state["ready"]:
             return self._json(503, {"error": state["error"] or "model not ready"})
         t = time.perf_counter()
+        partial = q.get("partial", [""])[0] == "1"
         try:
-            text = transcribe(pcm, q.get("language", [S["language"]])[0], q.get("prompt", [""])[0])
+            text = transcribe(pcm, q.get("language", [""])[0], q.get("prompt", [""])[0], wait=not partial)
+        except Busy:
+            return self._json(409, {"error": "busy"})
         except Exception as e:
             log(f"transcribe failed: {e}")
             self._json(500, {"error": str(e)})
@@ -170,8 +186,8 @@ def idle_watch():
         idle = time.time() - state["last_use"]
         # Loaded on the CPU because the GPU was off? Once it's back, restart while idle: the next
         # request starts a fresh worker, which loads on the GPU.
-        # (Not when the GPU was there but its libraries weren't: that would restart forever.)
-        gpu_was_off = "cublas" not in state.get("cuda_error", "").lower() and "cudnn" not in state.get("cuda_error", "").lower()
+        # (Not when the GPU was there and CUDA failed anyway: that would restart forever.)
+        gpu_was_off = state.get("gpu_off_at_load", False)
         if state["ready"] and state["device"] == "cpu" and gpu_was_off and time.time() - last_gpu_check > 60:
             last_gpu_check = time.time()
             if gpu_present() and idle > 3 and not model_lock.locked():

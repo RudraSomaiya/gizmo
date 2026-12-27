@@ -15,6 +15,7 @@ import "./surfaces.css";
 import { SurfaceShape } from "./components/SurfaceShape";
 import { initTheme } from "./theme";
 import { setVisibleInterval } from "./hooks/visibleInterval";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 // ─── App Volume Mixer ───────────────────────────────────────────────────────
 
@@ -1120,6 +1121,6 @@ function OverlayApp() {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <OverlayApp />
+    <ErrorBoundary name="overlay"><OverlayApp /></ErrorBoundary>
   </StrictMode>
 );

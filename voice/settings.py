@@ -116,8 +116,48 @@ MODES = ("offline", "balanced", "online")
 
 
 def engine_mode():
-    m = nectar_setting("gizmo-engine-mode", "balanced")
-    return m if m in MODES else "balanced"
+    m = nectar_setting("gizmo-engine-mode")
+    if m in MODES:
+        return m
+    # Not chosen yet: without an NVIDIA card, speech on this PC takes 8 s or more per clip, so start
+    # online (and don't download the 1.6 GB speech model). Setup recommends the same.
+    from engine import has_nvidia
+    return "balanced" if has_nvidia() else "online"
+
+
+# ---- Speech language -------------------------------------------------------------------------
+# Settings › Voice › Speech language ("gizmo-speech-language"):
+#   "app"  (default) the language Gizmo's own text is in (Settings › General › Language)
+#   "auto" let Whisper detect it on each clip
+#   "en", "de", ...  always that language
+APP_LANGUAGES = ("en", "de", "es", "fr", "pl", "tr", "ar")  # the languages Gizmo's text comes in
+
+
+def _windows_language():
+    """Two-letter code of the Windows display language, e.g. "de"."""
+    try:
+        import ctypes
+        import locale
+        return locale.windows_locale.get(ctypes.windll.kernel32.GetUserDefaultUILanguage(), "en")[:2].lower()
+    except Exception:
+        return "en"
+
+
+def speech_language():
+    """Language code for Whisper, or None to detect it."""
+    choice = nectar_setting("gizmo-speech-language", "app") or "app"
+    if choice == "auto":
+        return None
+    if choice != "app":
+        return choice
+    # Someone who set a language in voice.json by hand keeps it.
+    from common import S
+    if S.get("language") and S["language"] != "en":
+        return S["language"]
+    app = nectar_setting("nectar-language", "system") or "system"
+    if app == "system":  # Gizmo follows Windows, as the settings window does
+        app = _windows_language()
+    return app if app in APP_LANGUAGES else "en"
 
 
 def local_model():

@@ -11,6 +11,7 @@ import { useCaldav, type CalEvent } from "./hooks/useCaldav";
 import { dateLocale, timeAgo, useT, weekdayNames } from "./i18n";
 import { daysSinceWeekStart, useWeekStart } from "./weekStart";
 import "./Calendar.css";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 type View = "day" | "week" | "month" | "agenda";
 
@@ -527,6 +528,6 @@ function AgendaView({ today, events, time, onOpen }: { today: Date; events: CalE
 
 createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
-    <CalendarWindow />
+    <ErrorBoundary name="calendar"><CalendarWindow /></ErrorBoundary>
   </StrictMode>,
 );

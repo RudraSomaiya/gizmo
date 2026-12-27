@@ -2729,6 +2729,13 @@ pub async fn get_diagnostics(app: AppHandle) -> String {
         .unwrap_or_else(|e| format!("Couldn't build the report: {e}"))
 }
 
+/// A window's crash, caught by its error boundary (src/components/ErrorBoundary.tsx).
+#[tauri::command]
+pub fn log_frontend_error(window: String, message: String) {
+    let message: String = message.chars().take(2_000).collect();
+    crate::diagnostics::log(&format!("{window} window crashed: {message}"));
+}
+
 #[tauri::command]
 pub fn open_log_folder() -> Result<(), String> {
     let dir = crate::diagnostics::log_dir().ok_or_else(|| "No log folder yet".to_string())?;

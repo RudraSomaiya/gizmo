@@ -84,6 +84,13 @@ FunctionEnd
 !macroend
 
 !macro NSIS_HOOK_PREINSTALL
+  ; Installing over a running Gizmo: ask it to close properly first, so it gives the taskbar back
+  ; and its voice watchdog doesn't restart the engine we're about to replace. (When the updater
+  ; runs this, Gizmo has already closed and --quit returns at once.)
+  ${If} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+    nsExec::Exec `"$INSTDIR\${MAINBINARYNAME}.exe" --quit`
+    Pop $0
+  ${EndIf}
   !insertmacro GizmoStopVoice
 !macroend
 

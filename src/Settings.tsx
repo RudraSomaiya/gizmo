@@ -27,6 +27,7 @@ import type { SearchEntry } from "./settings/searchIndex";
 import { VoiceTab } from "./settings/VoiceTab";
 import { ModesTab } from "./settings/ModesTab";
 import "./Settings.css";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 const appWindow = getCurrentWebviewWindow();
 
@@ -408,6 +409,6 @@ function SettingsApp() {
 
 createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
-    <SettingsApp />
+    <ErrorBoundary name="settings"><SettingsApp /></ErrorBoundary>
   </StrictMode>
 );

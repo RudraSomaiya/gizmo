@@ -65,6 +65,8 @@ export function SetupWizard({ onClose }: { onClose: () => void }) {
     const un = listen<EngineStatus & { kind?: string }>("voice-event", (e) => {
       if (e.payload?.kind === "engine-status") {
         setStatus(e.payload);
+        // No NVIDIA card and no choice made yet: start on All online, as the voice engine does.
+        if (e.payload.nvidia === false && !localStorage.getItem("gizmo-engine-mode")) setMode("online");
         if (e.payload.groq_key) setHasKey(true);  // a key in the old config file counts too
       }
     });
@@ -78,7 +80,7 @@ export function SetupWizard({ onClose }: { onClose: () => void }) {
   const go = (to: number) => { setDir(to > step ? 1 : -1); setStep(Math.max(0, Math.min(STEPS.length - 1, to))); };
   const pickMode = (m: Mode) => { setMode(m); save("gizmo-engine-mode", m); };
   const pickModel = (m: string) => { setLocalModel(m); save("gizmo-local-model", m); };
-  const finish = () => { save("gizmo-setup-done", "true"); onClose(); };
+  const finish = () => { save("gizmo-engine-mode", mode); save("gizmo-setup-done", "true"); onClose(); };
 
   const saveKey = async () => {
     setKeyState("checking");
@@ -90,6 +92,8 @@ export function SetupWizard({ onClose }: { onClose: () => void }) {
     setKeyState("idle");
   };
 
+  // Speech on the processor takes 8 s or more per clip, so without an NVIDIA card All online is the pick.
+  const recommended: Mode = status?.nvidia === false ? "online" : "balanced";
   const needsKey = mode !== "offline";
   const needsWhisper = mode !== "online";
   const connectReady = (!needsKey || hasKey) && (mode !== "offline" || !!ollama?.running);
@@ -112,14 +116,14 @@ export function SetupWizard({ onClose }: { onClose: () => void }) {
       <h2>How should Gizmo listen and think?</h2>
       <p className="setup-sub">You can change this later in Settings › Gizmo.</p>
       {status?.nvidia === false && mode !== "online" && (
-        <p className="setup-tip setup-warn">No NVIDIA graphics card found, so speech on this PC would run on the processor and take a few seconds per sentence. All online is faster here.</p>
+        <p className="setup-tip setup-warn">No NVIDIA graphics card found, so speech on this PC would run on the processor and take 8 seconds or more each time you talk. All online is much faster here.</p>
       )}
       <div className="setup-modes">
         {MODES.map(({ id, icon: Icon, title, line, pros, needs }) => (
           <motion.button key={id} className={`setup-mode${mode === id ? " active" : ""}`} onClick={() => pickMode(id)} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={SPRING}>
             <span className="setup-mode-icon"><Icon size={18} /></span>
             <span className="setup-mode-text">
-              <b>{title}{id === "balanced" && <em>Recommended</em>}</b>
+              <b>{title}{id === recommended && <em>Recommended</em>}</b>
               <span>{line}</span>
               <small>{pros} Needs: {needs}</small>
             </span>

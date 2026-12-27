@@ -172,9 +172,11 @@ pub async fn check(app: &AppHandle, force: bool) -> Result<UpdateCheckResult, St
         }
     }
 
-    // Releases only carry a signed latest.json once update signing is set up. Until one does,
-    // there is nothing to update to: say "up to date" instead of failing the check.
-    if newest_release_manifest().await.is_none() {
+    // The stable channel reads latest.json straight from the newest release, which GitHub serves without
+    // limits. Only the pre-release channel needs the release list from GitHub's API, which allows 60
+    // requests an hour per IP address: on a shared network (campus, office, mobile carrier) that runs out,
+    // and the check used to report "up to date" when it did.
+    if prerelease_channel(app) && newest_release_manifest().await.is_none() {
         return Ok(UpdateCheckResult::default());
     }
 

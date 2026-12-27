@@ -10,6 +10,7 @@ import numpy as np
 import psutil
 
 from common import S, data_path, log
+from settings import speech_language
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT_FILE = data_path("stt.port")
@@ -58,8 +59,9 @@ def _groq(pcm: np.ndarray, prompt="") -> str:
         w.setframerate(16000)
         w.writeframes((np.clip(pcm, -1, 1) * 32767).astype(np.int16).tobytes())
     data = {"model": "whisper-large-v3-turbo", "response_format": "json", "temperature": "0"}
-    if S.get("language"):
-        data["language"] = S["language"]
+    lang = speech_language()
+    if lang:
+        data["language"] = lang
     if prompt:
         data["prompt"] = prompt[:800]
     t = time.perf_counter()
@@ -97,7 +99,8 @@ def ensure_started():
 
 
 def transcribe_partial(pcm: np.ndarray, prompt="") -> str:
-    """Quick pass over the audio so far, for the live transcript. '' on any problem."""
+    """Quick pass over the audio so far, for the live transcript. '' on any problem, or if the model
+    is busy (the worker turns a live pass away rather than queue it ahead of the final text)."""
     if _online_mode():  # no live words online: one request per clip keeps within Groq's limits
         return ""
     base = _base()
@@ -105,7 +108,7 @@ def transcribe_partial(pcm: np.ndarray, prompt="") -> str:
         return ""
     try:
         r = httpx.post(base + "/transcribe", content=pcm.astype(np.float32).tobytes(),
-                       params={"language": S["language"], "prompt": prompt}, timeout=4)
+                       params={"language": speech_language() or "", "prompt": prompt, "partial": "1"}, timeout=4)
         return r.json().get("text", "") if r.status_code == 200 else ""
     except (httpx.HTTPError, ValueError):
         return ""
@@ -124,7 +127,7 @@ def transcribe(pcm: np.ndarray, prompt="") -> str:
     for attempt in range(2):
         try:
             r = httpx.post(base + "/transcribe", content=pcm.astype(np.float32).tobytes(),
-                           params={"language": S["language"], "prompt": prompt}, timeout=90)
+                           params={"language": speech_language() or "", "prompt": prompt}, timeout=90)
             r.raise_for_status()
             return r.json()["text"]
         except httpx.HTTPError as e:
@@ -139,17 +142,28 @@ def transcribe(pcm: np.ndarray, prompt="") -> str:
             base = _base() or base
 
 
-def ready():
-    """True when the worker is up and its model is loaded (cheap; used for live transcripts)."""
+def _health():
     if _online_mode():
-        return False
+        return {}
     base = _base()
     if not base:
-        return False
+        return {}
     try:
-        return bool(httpx.get(base + "/health", timeout=0.3).json().get("ready"))
+        return httpx.get(base + "/health", timeout=0.3).json()
     except (httpx.HTTPError, ValueError):
-        return False
+        return {}
+
+
+def ready():
+    """True when the worker is up and its model is loaded (cheap)."""
+    return bool(_health().get("ready"))
+
+
+def ready_on_gpu():
+    """Loaded on the graphics card. Live transcripts only run then: on the processor one pass takes
+    about as long as the whole clip (Whisper always works on a 30 s window), so they'd only slow it."""
+    h = _health()
+    return bool(h.get("ready")) and h.get("device") == "cuda"
 
 
 def worker_ram_mb():
