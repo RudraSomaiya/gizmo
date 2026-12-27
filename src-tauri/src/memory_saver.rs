@@ -13,11 +13,8 @@ use windows::Win32::System::Threading::{
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
 use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
 
+/// Idle this long before trimming.
 const SETTLE_MS: i64 = 3_000;
-
-const RETRIM_MS: i64 = 2_000;
-
-const MEDIA_RETRIM_MS: i64 = 15_000;
 
 const STARTUP_GRACE_MS: i64 = 8_000;
 
@@ -74,6 +71,9 @@ fn foreground_is_ours() -> bool {
     }
 }
 
+/// Gizmo's own processes: this one and its WebView2 processes. Not the apps launched from the dock
+/// (they are our child processes too) and not the voice engine: trimming a running app only makes
+/// it fault the same pages straight back in, which costs far more CPU than the memory is worth.
 fn tree_pids() -> Vec<u32> {
     let mut pids = Vec::with_capacity(8);
     let me = std::process::id();
@@ -87,6 +87,7 @@ fn tree_pids() -> Vec<u32> {
             return vec![me];
         }
 
+        // Only WebView2 children are followed, so the walk never reaches apps we launched.
         let mut children: std::collections::HashMap<u32, Vec<u32>> = std::collections::HashMap::new();
         let mut entry = PROCESSENTRY32W {
             dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
@@ -95,10 +96,14 @@ fn tree_pids() -> Vec<u32> {
 
         if Process32FirstW(snapshot, &mut entry).is_ok() {
             loop {
-                children
-                    .entry(entry.th32ParentProcessID)
-                    .or_default()
-                    .push(entry.th32ProcessID);
+                let len = entry.szExeFile.iter().position(|&c| c == 0).unwrap_or(entry.szExeFile.len());
+                let name = String::from_utf16_lossy(&entry.szExeFile[..len]);
+                if name.eq_ignore_ascii_case("msedgewebview2.exe") {
+                    children
+                        .entry(entry.th32ParentProcessID)
+                        .or_default()
+                        .push(entry.th32ProcessID);
+                }
                 if Process32NextW(snapshot, &mut entry).is_err() {
                     break;
                 }
@@ -162,7 +167,9 @@ pub fn start_reclaim_worker(app: tauri::AppHandle) {
     std::thread::Builder::new()
         .name("nectar-mem".into())
         .spawn(move || {
-            let mut last_trim = 0i64;
+            // One trim per idle stretch: trimming again while nothing has changed just makes
+            // the processes fault their pages back in. Re-armed by the next interaction.
+            let mut trimmed_since_input = false;
 
             loop {
                 std::thread::sleep(Duration::from_millis(1_000));
@@ -197,19 +204,15 @@ pub fn start_reclaim_worker(app: tauri::AppHandle) {
                 let idle = since_interaction.min(system_idle_ms());
 
                 if idle < SETTLE_MS {
+                    trimmed_since_input = false;
                     continue;
                 }
 
-                let retrim = if crate::state::ANY_MEDIA_PLAYING.load(Ordering::Relaxed) {
-                    MEDIA_RETRIM_MS
-                } else {
-                    RETRIM_MS
-                };
-                if !forced && now.saturating_sub(last_trim) < retrim {
+                if !forced && trimmed_since_input {
                     continue;
                 }
 
-                last_trim = now;
+                trimmed_since_input = true;
                 let trimmed = trim_tree();
                 crate::diagnostics::log(&format!(
                     "idle reclaim: trimmed {trimmed} processes"
