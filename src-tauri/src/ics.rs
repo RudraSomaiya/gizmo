@@ -669,24 +669,4 @@ mod tests {
         assert_eq!(detect(&outlook).0, "outlook");
         assert!(normalize_link("ftp://example.com/a.ics").is_err());
     }
-
-    #[test]
-    #[ignore]
-    fn real_public_feeds() {
-        let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
-        let feeds = [
-            "https://calendar.google.com/calendar/ical/en.usa%23holiday%40group.v.calendar.google.com/public/basic.ics",
-            "https://calendar.google.com/calendar/ical/en.uk%23holiday%40group.v.calendar.google.com/public/basic.ics",
-            "https://www.thunderbird.net/media/caldata/autogen/GermanHolidays.ics",
-            "webcal://www.officeholidays.com/ics/usa",
-        ];
-        for feed in feeds {
-            let url = normalize_link(feed).unwrap();
-            let text = runtime.block_on(download(&url)).unwrap();
-            let (from, to) = (ms(2026, 1, 1, 0, 0), ms(2027, 1, 1, 0, 0));
-            let events = events_from_ics(&text, "t", &None, from, to);
-            println!("{} -> {} events, first: {:?}", feed, events.len(), events.first().map(|e| &e.title));
-            assert!(!events.is_empty());
-        }
-    }
 }

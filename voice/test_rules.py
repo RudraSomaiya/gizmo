@@ -1,14 +1,25 @@
-"""Checks the instant rules against real phrases (from heynixi history and common commands).
-Nothing is executed. Run: python test_rules.py"""
+"""Checks the instant voice rules against real phrases (from heynixi history and common commands).
+Nothing is executed, and it gives the same result on any PC: the installed apps, open windows and
+word aliases are fixed below instead of read from this one.
+
+Run: python test_rules.py   (exits with an error if any phrase goes the wrong way; pytest finds it too)"""
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import apps  # noqa: E402
 import rules  # noqa: E402
+import settings  # noqa: E402
 import textops  # noqa: E402
+from common import S  # noqa: E402
 
-apps.load_index()
+# The apps the phrases below talk about, as if installed. "Add a new TAP..." is a real network
+# adapter's name that "open add a new tap" has to reach.
+INSTALLED = ["Claude", "Brave", "Wispr Flow", "Task Manager", "VALORANT", "Spotify", "Notepad",
+             "Add a new TAP virtual ethernet adapter"]
+apps._index[:] = [{"name": n, "id": n} for n in INSTALLED]
+apps.windows = lambda: []  # no open windows: "open X" has to find X among the apps above
+S["aliases"] = dict(settings.DEFAULTS["aliases"])  # not this PC's voice.json
 
 CASES = [
     # (spoken, expected tool or None for "goes to AI")
@@ -74,15 +85,25 @@ CASES = [
     ("Open the already existing Gmail tab", None),
 ]
 
-ok = 0
-for spoken, want in CASES:
-    hit = rules.match(textops.apply_aliases(spoken))
-    got = hit[0] if hit else None
-    mark = "ok " if got == want else "BAD"
-    ok += got == want
-    extra = f" {hit[1]}" if hit else ""
-    print(f"{mark} {spoken!r:70} -> {got}{extra}")
-print(f"\n{ok}/{len(CASES)} as expected")
-for name in ["brave", "claude", "wispr flow", "valorant", "task manager", "spotify", "notepad"]:
-    a = apps.find_app(name)
-    print(f"find_app({name!r}) -> {a['name'] if a else None}")
+
+def failures():
+    """(phrase, expected, got) for every phrase that goes the wrong way."""
+    out = []
+    for spoken, want in CASES:
+        hit = rules.match(textops.apply_aliases(spoken))
+        got = hit[0] if hit else None
+        if got != want:
+            out.append((spoken, want, got))
+    return out
+
+
+def test_rules():
+    assert failures() == []
+
+
+if __name__ == "__main__":
+    bad = failures()
+    for spoken, want, got in bad:
+        print(f"BAD {spoken!r}: expected {want}, got {got}")
+    print(f"{len(CASES) - len(bad)}/{len(CASES)} as expected")
+    sys.exit(1 if bad else 0)
